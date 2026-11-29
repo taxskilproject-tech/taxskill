@@ -22,7 +22,11 @@ export function ConfigurationFilters({
   ].filter(Boolean).length;
   return (
     <section
-      className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:has-[details[open]]:grid-cols-1"
+      className={
+        resource === "catalog"
+          ? "grid items-end gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(10rem,auto)_auto] lg:has-[details[open]]:grid-cols-1"
+          : "grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:has-[details[open]]:grid-cols-1"
+      }
       aria-label="Buscar configuración documental"
     >
       <form
@@ -49,7 +53,7 @@ export function ConfigurationFilters({
           defaultValue={filters.query}
           placeholder={
             resource === "catalog"
-              ? "Buscar tipo documental…"
+              ? "Buscar Planilla, PDT u otro documento…"
               : "Buscar entregable o empresa…"
           }
         />
@@ -62,23 +66,47 @@ export function ConfigurationFilters({
           Buscar
         </Button>
       </form>
-      <FilterDisclosure label="Filtros" count={count}>
+      {resource === "catalog" && (
+        <SelectField
+          id="catalog-module"
+          label="Módulo"
+          value={filters.module}
+          onChange={(e) => filters.setModule(e.target.value)}
+        >
+          <option value="">Todos los módulos</option>
+          {Object.entries(MODULE_LABELS)
+            .filter(([key]) => key !== "actividades")
+            .map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+        </SelectField>
+      )}
+      <FilterDisclosure
+        label={resource === "catalog" ? "Estado e historial" : "Filtros"}
+        count={
+          resource === "catalog"
+            ? count - Number(Boolean(filters.module))
+            : count
+        }
+      >
         <div className="grid gap-3 sm:grid-cols-2">
-          <SelectField
-            id={`${resource}-module`}
-            label="Módulo"
-            value={filters.module}
-            onChange={(e) => filters.setModule(e.target.value)}
-          >
-            <option value="">Todos los módulos</option>
-            {Object.entries(MODULE_LABELS)
-              .filter(([key]) => resource === "rules" || key !== "actividades")
-              .map(([key, label]) => (
+          {resource === "rules" && (
+            <SelectField
+              id={`${resource}-module`}
+              label="Módulo"
+              value={filters.module}
+              onChange={(e) => filters.setModule(e.target.value)}
+            >
+              <option value="">Todos los módulos</option>
+              {Object.entries(MODULE_LABELS).map(([key, label]) => (
                 <option key={key} value={key}>
                   {label}
                 </option>
               ))}
-          </SelectField>
+            </SelectField>
+          )}
           <SelectField
             id={`${resource}-active`}
             label="Estado"
@@ -86,8 +114,12 @@ export function ConfigurationFilters({
             onChange={(e) => filters.setActive(e.target.value)}
           >
             <option value="">Todos los estados</option>
-            <option value="true">Activas</option>
-            <option value="false">Pausadas o borradores</option>
+            <option value="true">
+              {resource === "catalog" ? "Disponibles" : "Activas"}
+            </option>
+            <option value="false">
+              {resource === "catalog" ? "Pausados" : "Pausadas o borradores"}
+            </option>
           </SelectField>
 
           <CheckboxField
@@ -109,9 +141,13 @@ export function ConfigurationFilters({
                 )?.[1]
               : "",
             filters.active === "true"
-              ? "Activas"
+              ? resource === "catalog"
+                ? "Disponibles"
+                : "Activas"
               : filters.active === "false"
-                ? "Pausadas / borradores"
+                ? resource === "catalog"
+                  ? "Pausados"
+                  : "Pausadas / borradores"
                 : "",
             context.companies.find((item) => item.id === filters.company)
               ?.legal_name,

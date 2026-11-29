@@ -24,5 +24,6 @@ export interface ConfigurationFiltersProps {
 
 export interface CatalogSearchProps {
   busy: boolean;
+  initialQuery?: string;
   onSearch: (query: string) => void;
 }

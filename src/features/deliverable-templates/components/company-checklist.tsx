@@ -7,17 +7,28 @@ export function CompanyChecklist({
   value,
   onChange,
   disabled,
+  simulation = false,
 }: CompanyChecklistProps) {
   return (
     <fieldset
       disabled={disabled}
-      className="space-y-4 rounded-xl border border-slate-200 p-4"
+      className={
+        simulation
+          ? "min-w-0 space-y-2 rounded-lg border border-slate-200 bg-white p-3"
+          : "space-y-4 rounded-xl border border-slate-200 p-4"
+      }
     >
-      <legend className="px-2 font-semibold">Módulos y cobertura</legend>
+      <legend className="px-2 font-semibold">
+        {simulation ? "Opciones de la empresa" : "Módulos y cobertura"}
+      </legend>
       <CheckboxField
         id="profile-igv"
         name="profile_igv_renta"
-        label="IGV renta · habilitar Tributario"
+        label={
+          simulation
+            ? "Tributario (IGV renta)"
+            : "IGV renta · habilitar Tributario"
+        }
         checked={value.igv_renta}
         onChange={(event) =>
           onChange({ ...value, igv_renta: event.target.checked })
@@ -26,7 +37,11 @@ export function CompanyChecklist({
       <CheckboxField
         id="profile-plame"
         name="profile_plame"
-        label="PLAME · habilitar ambos módulos laborales"
+        label={
+          simulation
+            ? "Documentos laborales (PLAME)"
+            : "PLAME · habilitar ambos módulos laborales"
+        }
         checked={value.plame}
         onChange={(event) =>
           onChange({
@@ -37,17 +52,28 @@ export function CompanyChecklist({
           })
         }
       />
-      <CheckboxField
-        id="profile-afp"
-        name="profile_afp"
-        label="AFP · incluir Planilla AFP y Pago AFP"
-        checked={value.afp}
-        disabled={!value.plame}
-        onChange={(event) => onChange({ ...value, afp: event.target.checked })}
-      />
-      <p className="text-xs text-slate-600">
-        AFP requiere PLAME. Desactivar PLAME limpia AFP y la cobertura laboral.
-      </p>
+      {(!simulation || value.plame) && (
+        <CheckboxField
+          id="profile-afp"
+          name="profile_afp"
+          label={
+            simulation
+              ? "Incluir Planilla AFP y Pago AFP"
+              : "AFP · incluir Planilla AFP y Pago AFP"
+          }
+          checked={value.afp}
+          disabled={!value.plame}
+          onChange={(event) =>
+            onChange({ ...value, afp: event.target.checked })
+          }
+        />
+      )}
+      {!simulation && (
+        <p className="text-xs text-slate-600">
+          AFP requiere PLAME. Desactivar PLAME limpia AFP y la cobertura
+          laboral.
+        </p>
+      )}
       {value.plame && (
         <SelectField
           id="profile-health"
@@ -71,10 +97,12 @@ export function CompanyChecklist({
           ))}
         </SelectField>
       )}
-      <p className="text-sm text-slate-600">
-        Selecciona PLAME o IGV renta. Estos controles determinan los entregables
-        aplicables, sin conceder permisos.
-      </p>
+      {!simulation && (
+        <p className="text-sm text-slate-600">
+          Selecciona PLAME o IGV renta. Estos controles determinan los
+          entregables aplicables, sin conceder permisos.
+        </p>
+      )}
     </fieldset>
   );
 }

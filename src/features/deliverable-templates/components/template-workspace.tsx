@@ -1,21 +1,23 @@
 import { useState } from "react";
 
-import { Button } from "@/components/atoms/button";
 import { FeedbackMessage } from "@/components/molecules/feedback-message";
 import { SidePanel } from "@/components/organisms/side-panel";
-import {
-  emptyChecklist,
-  parseChecklist,
-} from "@/domain/company-profile/utils/profile";
 import type { TemplateItem } from "@/domain/documents/types/template.types";
 import { useCommand } from "@/features/access/hooks/use-command";
-import { CompanyChecklist } from "@/features/deliverable-templates/components/company-checklist";
 import { TemplateAdd } from "@/features/deliverable-templates/components/template-add";
+import { TemplateDeadlines } from "@/features/deliverable-templates/components/template-deadlines";
 import { TemplateEditor } from "@/features/deliverable-templates/components/template-editor";
 import { TemplateItems } from "@/features/deliverable-templates/components/template-items";
-import { TemplatePreview } from "@/features/deliverable-templates/components/template-preview";
+import {
+  TemplateSimulation,
+  TemplateViewSwitch,
+} from "@/features/deliverable-templates/components/template-preview";
+import { TemplateSummary } from "@/features/deliverable-templates/components/template-summary";
 import type { TemplateWorkspaceProps } from "@/features/deliverable-templates/types/template-ui.types";
-import { catalogTemplateItem } from "@/features/deliverable-templates/utils/template-presentation";
+import {
+  applyTemplateDeadlines,
+  catalogTemplateItem,
+} from "@/features/deliverable-templates/utils/template-presentation";
 
 export function TemplateWorkspace({
   template,
@@ -23,12 +25,14 @@ export function TemplateWorkspace({
 }: TemplateWorkspaceProps) {
   const command = useCommand();
   const [selected, setSelected] = useState<TemplateItem>();
-  const [adding, setAdding] = useState(false);
+  const [addSearch, setAddSearch] = useState<string | null>(null);
+  const adding = addSearch !== null;
   const [preview, setPreview] = useState(false);
-  const [checklist, setChecklist] = useState(emptyChecklist);
+  const [deadlineItems, setDeadlineItems] = useState<TemplateItem[]>([]);
+  const [feedback, setFeedback] = useState("");
   const version = template.latest;
-  const profile = parseChecklist(checklist);
   async function save(items: TemplateItem[]) {
+    setFeedback("");
     const succeeded = await command.submit("SaveDeliverableTemplate", {
       template_id: template.id,
       version_id: version.id,
@@ -37,66 +41,64 @@ export function TemplateWorkspace({
     });
     if (succeeded) {
       setSelected(undefined);
-      setAdding(false);
+      setAddSearch(null);
+      setDeadlineItems([]);
+      setFeedback("Cambios guardados en el borrador.");
       onChanged();
     }
     return succeeded;
   }
   async function publish() {
+    setFeedback("");
     if (
       await command.submit("PublishDeliverableTemplate", {
         template_id: template.id,
         version_id: version.id,
         expected_revision: version.revision,
       })
-    )
+    ) {
+      setFeedback("Versión publicada para altas nuevas.");
       onChanged();
+    }
   }
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm">
-          Versión {version.version_number} ·{" "}
-          {version.published_at ? "Publicada" : "Borrador"}
-          {template.published && !version.published_at
-            ? ` · Empresas nuevas usan la versión ${template.published.version_number} hasta publicar`
-            : ""}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => setPreview(true)}>
-            Vista previa del checklist
-          </Button>
-          <Button variant="secondary" onClick={() => setAdding(true)}>
-            Agregar entregable
-          </Button>
-          {!version.published_at && (
-            <Button
-              disabled={version.issues.length > 0}
-              loading={command.busy}
-              loadingText="Publicando plantilla…"
-              onClick={() => {
-                void publish();
-              }}
-            >
-              Publicar versión
-            </Button>
-          )}
-        </div>
-      </div>
-      {version.issues.length > 0 && (
-        <FeedbackMessage kind="info">
-          {version.issues.length} configuraciones pendientes. Abre los
-          entregables indicados para completarlas antes de publicar.
-        </FeedbackMessage>
-      )}
-      {command.error && (
+      <TemplateSummary
+        template={template}
+        showPublish={!preview}
+        busy={
+          command.busy && !selected && !adding && deadlineItems.length === 0
+        }
+        onPublish={publish}
+      />
+      {feedback && <FeedbackMessage kind="success">{feedback}</FeedbackMessage>}
+      {command.error && !selected && !adding && deadlineItems.length === 0 && (
         <FeedbackMessage kind="error">{command.error}</FeedbackMessage>
       )}
-      <TemplateItems
-        items={version.items}
-        issues={version.issues}
-        onEdit={setSelected}
+      <TemplateViewSwitch
+        preview={preview}
+        onChange={setPreview}
+        disabled={command.busy}
       />
+      <div hidden={preview}>
+        <TemplateItems
+          items={version.items}
+          issues={version.issues}
+          onEdit={(item) => {
+            command.clear();
+            setSelected(item);
+          }}
+          onSetDeadlines={(items) => {
+            command.clear();
+            setDeadlineItems(items);
+          }}
+          onAdd={(search) => {
+            command.clear();
+            setAddSearch(search);
+          }}
+        />
+      </div>
+      {preview && <TemplateSimulation version={version} />}
       {selected && (
         <SidePanel
           title={selected.name}
@@ -106,6 +108,9 @@ export function TemplateWorkspace({
           <TemplateEditor
             key={`${version.id}:${selected.code}`}
             item={selected}
+            issue={
+              version.issues.find(({ code }) => code === selected.code)?.message
+            }
             busy={command.busy}
             error={command.error}
             onCancel={() => setSelected(undefined)}
@@ -119,14 +124,31 @@ export function TemplateWorkspace({
           />
         </SidePanel>
       )}
+      {deadlineItems.length > 0 && (
+        <SidePanel
+          title="Aplicar un plazo común"
+          onClose={() => setDeadlineItems([])}
+        >
+          <TemplateDeadlines
+            items={deadlineItems}
+            busy={command.busy}
+            error={command.error}
+            onCancel={() => setDeadlineItems([])}
+            onSave={(days) =>
+              save(applyTemplateDeadlines(version.items, deadlineItems, days))
+            }
+          />
+        </SidePanel>
+      )}
       {adding && (
         <SidePanel
           title="Agregar a la plantilla"
-          onClose={() => setAdding(false)}
+          onClose={() => setAddSearch(null)}
         >
           <TemplateAdd
             error={command.error}
             items={version.items}
+            initialQuery={addSearch}
             busy={command.busy}
             onAdd={(item) => {
               void save([
@@ -141,25 +163,6 @@ export function TemplateWorkspace({
               ]);
             }}
           />
-        </SidePanel>
-      )}
-      {preview && (
-        <SidePanel
-          title="Vista previa · sin guardar"
-          onClose={() => setPreview(false)}
-          wide
-        >
-          <div className="space-y-4">
-            <CompanyChecklist value={checklist} onChange={setChecklist} />
-            {profile.success ? (
-              <TemplatePreview items={version.items} profile={profile.data} />
-            ) : (
-              <p className="text-sm">
-                Completa el checklist para ver los entregables aplicables. Esta
-                vista no crea empresas ni obligaciones.
-              </p>
-            )}
-          </div>
         </SidePanel>
       )}
     </div>

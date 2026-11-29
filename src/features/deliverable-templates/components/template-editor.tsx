@@ -6,6 +6,7 @@ import { templateConfigurationSchema } from "@/domain/documents/contracts/templa
 import type { Frequency } from "@/domain/documents/types/engine.types";
 import { FormActions } from "@/features/access/components/form-actions";
 import type { SubmitEvent } from "@/features/access/types/access-ui.types";
+import { invalidFormControl } from "@/features/access/utils/form-step-validation";
 import type { TemplateEditorProps } from "@/features/deliverable-templates/types/template-ui.types";
 import { RecurrenceFields } from "@/features/documents/components/recurrence-fields";
 import { RuleSlots } from "@/features/documents/components/rule-slots";
@@ -16,6 +17,7 @@ import {
 
 export function TemplateEditor({
   item,
+  issue,
   busy,
   error,
   onSave,
@@ -27,6 +29,20 @@ export function TemplateEditor({
   const [validation, setValidation] = useState<string | null>(null);
   async function submit(event: SubmitEvent) {
     event.preventDefault();
+    const invalid = invalidFormControl(event.currentTarget);
+    if (invalid) {
+      const section = invalid.closest("details");
+      if (section) section.open = true;
+      invalid.dispatchEvent(new CustomEvent("form-reveal", { bubbles: true }));
+      requestAnimationFrame(() => {
+        if (
+          invalid instanceof HTMLInputElement ||
+          invalid instanceof HTMLSelectElement
+        )
+          invalid.reportValidity();
+      });
+      return;
+    }
     const data = new FormData(event.currentTarget);
     const specs = readDeliverableSpecs(data);
     const recurrence = readRecurrenceForm(data);
@@ -56,11 +72,8 @@ export function TemplateEditor({
     });
   }
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <p className="text-sm text-slate-600">
-        Editas la plantilla. Las empresas ya creadas conservan su configuración.
-        Puedes guardar un borrador con periodicidad o plazo pendientes.
-      </p>
+    <form onSubmit={submit} noValidate className="space-y-5">
+      {issue && <FeedbackMessage kind="warning">{issue}</FeedbackMessage>}
       <fieldset disabled={busy} className="space-y-4">
         <CheckboxField
           id="template-included"
@@ -74,10 +87,24 @@ export function TemplateEditor({
           configuration={item.configuration}
           allowIncomplete
         />
-        <RuleSlots
-          maximum={item.configuration.max_file_bytes}
-          slots={item.configuration.deliverable_specs}
-        />
+        <details
+          className="rounded-lg border border-slate-200 px-3"
+          open={
+            item.configuration.deliverable_specs.length === 0 ||
+            issue?.includes("archivos") ||
+            undefined
+          }
+        >
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">
+            Archivos requeridos ({item.configuration.deliverable_specs.length})
+          </summary>
+          <div className="pb-3">
+            <RuleSlots
+              maximum={item.configuration.max_file_bytes}
+              slots={item.configuration.deliverable_specs}
+            />
+          </div>
+        </details>
       </fieldset>
       {validation && (
         <FeedbackMessage kind="error">{validation}</FeedbackMessage>
@@ -85,7 +112,7 @@ export function TemplateEditor({
       <FormActions
         busy={busy}
         error={error}
-        label="Guardar configuración"
+        label="Guardar en plantilla"
         loadingText="Guardando entregable…"
         onCancel={onCancel}
       />

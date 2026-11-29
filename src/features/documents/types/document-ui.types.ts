@@ -85,7 +85,7 @@ export interface CatalogFormProps {
 }
 export interface CatalogItemProps {
   item: CatalogRow;
-  onEdit: () => void;
+  onInspect: () => void;
 }
 export interface RuleItemProps {
   rule: RuleRow;

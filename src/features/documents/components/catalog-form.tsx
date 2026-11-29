@@ -9,6 +9,10 @@ import {
   MODULE_LABELS,
 } from "@/domain/documents/constants/engine";
 import { documentTypeInputSchema } from "@/domain/documents/contracts/document.schema";
+import {
+  EMPLOYMENT_STAGES,
+  STAGE_LABELS,
+} from "@/domain/workers/constants/workers";
 import { FormActions } from "@/features/access/components/form-actions";
 import type { SubmitEvent } from "@/features/access/types/access-ui.types";
 import { parseForm, readForm } from "@/features/access/utils/form-data";
@@ -18,13 +22,14 @@ import type { CatalogFormProps } from "@/features/documents/types/document-ui.ty
 
 export function CatalogForm({ item, onSaved, onCancel }: CatalogFormProps) {
   const command = useDocumentCommand();
+  const [module, setModule] = useState(item?.module ?? "tributario");
   const [validation, setValidation] = useState<string | null>(null);
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const parsed = parseForm(documentTypeInputSchema, {
       ...readForm(event.currentTarget),
-      module: item?.module ?? data.get("module"),
+      module,
       category: String(data.get("category") ?? "").trim() || null,
       description: String(data.get("description") ?? "") || null,
       suggested_formats: data.getAll("suggested_formats"),
@@ -40,12 +45,27 @@ export function CatalogForm({ item, onSaved, onCancel }: CatalogFormProps) {
       className="space-y-5 rounded-xl border border-zinc-200 bg-white p-5"
       onSubmit={submit}
     >
-      <h2 className="text-lg font-semibold">
-        {item ? "Editar tipo de entregable" : "Nuevo tipo de entregable"}
-      </h2>
+      <p className="text-sm text-slate-600">
+        Define cómo se identifica el documento y qué formatos se sugieren al
+        configurar su entrega.
+      </p>
       <fieldset className="space-y-4" disabled={command.busy}>
+        <FormField
+          defaultValue={item?.name}
+          id="document-name"
+          label="Nombre del documento"
+          maxLength={150}
+          name="name"
+          required
+        />
         <SelectField
-          defaultValue={item?.module ?? "tributario"}
+          value={module}
+          onChange={(event) => {
+            const selectedModule = DOCUMENT_MODULES.find(
+              (value) => value === event.target.value,
+            );
+            if (selectedModule) setModule(selectedModule);
+          }}
           disabled={Boolean(item)}
           id="document-module"
           label="Módulo documental"
@@ -57,24 +77,15 @@ export function CatalogForm({ item, onSaved, onCancel }: CatalogFormProps) {
             </option>
           ))}
         </SelectField>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField
-            defaultValue={item?.code}
-            id="document-code"
-            label="Código estable"
-            maxLength={60}
-            name="code"
-            required
-          />
-          <FormField
-            defaultValue={item?.name}
-            id="document-name"
-            label="Nombre"
-            maxLength={150}
-            name="name"
-            required
-          />
-        </div>
+        <FormField
+          defaultValue={item?.code}
+          id="document-code"
+          label="Código del documento"
+          hint="Identificador dentro del módulo. Por ejemplo, laboral_planilla."
+          maxLength={60}
+          name="code"
+          required
+        />
         <FormField
           defaultValue={item?.description ?? ""}
           id="document-description"
@@ -82,13 +93,40 @@ export function CatalogForm({ item, onSaved, onCancel }: CatalogFormProps) {
           maxLength={1000}
           name="description"
         />
-        <FormField
-          defaultValue={item?.category ?? ""}
-          id="document-category"
-          label="Categoría (opcional)"
-          maxLength={100}
-          name="category"
-        />
+        {module === "laboral_trabajador" ? (
+          <SelectField
+            required
+            defaultValue={item?.category ?? ""}
+            id="document-stage"
+            label="Etapa del trabajador"
+            name="category"
+          >
+            <option value="" disabled>
+              Seleccionar etapa
+            </option>
+            {EMPLOYMENT_STAGES.map((stage) => (
+              <option key={stage} value={stage}>
+                {STAGE_LABELS[stage]}
+              </option>
+            ))}
+            <option value="any">Todas las etapas</option>
+            {item?.category &&
+              item.category !== "any" &&
+              !EMPLOYMENT_STAGES.some((stage) => stage === item.category) && (
+                <option value={item.category}>
+                  Categoría existente ({item.category})
+                </option>
+              )}
+          </SelectField>
+        ) : (
+          <FormField
+            defaultValue={item?.category ?? ""}
+            id="document-category"
+            label="Categoría (opcional)"
+            maxLength={100}
+            name="category"
+          />
+        )}
         <FormatFields
           name="suggested_formats"
           selected={item?.suggested_formats}

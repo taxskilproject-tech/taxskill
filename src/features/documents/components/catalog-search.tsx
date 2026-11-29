@@ -5,12 +5,16 @@ import { Button } from "@/components/atoms/button";
 import { Input } from "@/components/atoms/input";
 import type { CatalogSearchProps } from "@/features/documents/types/configuration-filters.types";
 
-export function CatalogSearch({ busy, onSearch }: CatalogSearchProps) {
-  const [query, setQuery] = useState("");
+export function CatalogSearch({
+  busy,
+  onSearch,
+  initialQuery = "",
+}: CatalogSearchProps) {
+  const [query, setQuery] = useState(initialQuery);
   return (
     <div className="space-y-1">
       <label className="text-sm font-medium" htmlFor="rule-catalog-search">
-        Buscar tipo documental
+        Buscar en el catálogo
       </label>
       <div className="flex gap-2">
         <Input

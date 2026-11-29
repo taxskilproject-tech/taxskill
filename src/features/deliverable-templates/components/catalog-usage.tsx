@@ -36,11 +36,6 @@ export function CatalogUsage({ id }: CatalogUsageProps) {
           void query.refetch();
         }}
       >
-        <p className="text-sm">
-          {query.data?.active_companies ?? 0} activas ·{" "}
-          {query.data?.pending_companies ?? 0} pendientes ·{" "}
-          {query.data?.paused_companies ?? 0} pausadas
-        </p>
         {query.data?.rows.map((row) => (
           <article
             key={row.company_id}
@@ -53,9 +48,15 @@ export function CatalogUsage({ id }: CatalogUsageProps) {
               {row.company_name}
               {row.deleted_at ? " · Eliminada" : ""}
             </Link>
-            <p className="text-xs text-slate-600">
-              RUC {row.ruc} · {row.active_count} configuraciones activas ·{" "}
-              {row.pending_count} pendientes · {row.paused_count} pausadas
+            <p className="text-sm text-slate-600">
+              {[
+                row.active_count > 0 && `Activas (${row.active_count})`,
+                row.pending_count > 0 &&
+                  `Pendientes de responsable (${row.pending_count})`,
+                row.paused_count > 0 && `Pausadas (${row.paused_count})`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           </article>
         ))}

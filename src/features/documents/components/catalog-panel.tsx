@@ -1,15 +1,18 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
 
 import { Button } from "@/components/atoms/button";
 import { SidePanel } from "@/components/organisms/side-panel";
 import { catalogRowSchema } from "@/domain/documents/contracts/document.schema";
-import type { CatalogRow } from "@/domain/documents/types/document.types";
 import { Pagination } from "@/features/access/components/pagination";
 import { QueryState } from "@/features/access/components/query-state";
 import { CatalogForm } from "@/features/documents/components/catalog-form";
-import { CatalogItem } from "@/features/documents/components/catalog-item";
+import {
+  CatalogItem,
+  CatalogItemDetail,
+} from "@/features/documents/components/catalog-item";
 import { ConfigurationFilters } from "@/features/documents/components/configuration-filters";
 import { ImportCatalogControl } from "@/features/documents/components/import-catalog-control";
 import { useConfigurationFilters } from "@/features/documents/hooks/use-configuration-filters";
@@ -21,50 +24,87 @@ const catalogSchema = z.object({
 });
 export function CatalogPanel() {
   const [editing, setEditing] = useState(false);
-  const [selected, setSelected] = useState<CatalogRow>();
+  const [selectedId, setSelectedId] = useState<string>();
   const filters = useConfigurationFilters("catalog");
   const { page, setPage } = filters;
   const query = useDocumentQuery("catalog", filters.input, catalogSchema);
+  const selected = query.data?.rows.find((item) => item.id === selectedId);
+  function closePanel() {
+    setSelectedId(undefined);
+    setEditing(false);
+  }
+  const isEmptyCatalog =
+    query.data?.count === 0 &&
+    !filters.query &&
+    !filters.module &&
+    !filters.active &&
+    !filters.deleted;
   return (
     <section className="space-y-2">
-      {query.data?.count === 0 && !filters.query && !filters.module && (
-        <ImportCatalogControl />
-      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Catálogo de entregables</h2>
-          <p className="sr-only">
-            Tipos disponibles para Tributario, Laboral general y las etapas de
-            cada trabajador.
+          <p className="text-sm text-slate-600">
+            Tipos de documentos disponibles en el estudio.
           </p>
         </div>
         <Button
           onClick={() => {
-            setSelected(undefined);
+            setSelectedId(undefined);
             setEditing(true);
           }}
         >
-          Nuevo tipo
+          Crear tipo de documento
         </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 rounded-lg border border-blue-100 bg-blue-50 px-3 text-sm text-blue-950">
+        <p>
+          Consulta qué se pide por régimen o revisa una empresa ya registrada.
+        </p>
+        <Link
+          className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+          href="/configuracion?tab=plantillas"
+        >
+          Abrir plantillas
+        </Link>
+        <Link
+          className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+          href="/configuracion?tab=reglas"
+        >
+          Ver entregables por empresa
+        </Link>
       </div>
       <ConfigurationFilters
         filters={filters}
         resource="catalog"
         busy={query.isFetching}
       />
-      {editing && (
+      {(editing || selected) && (
         <SidePanel
           title={
-            selected ? "Editar tipo de entregable" : "Nuevo tipo de entregable"
+            !editing && selected
+              ? selected.name
+              : selected
+                ? "Editar tipo de documento"
+                : "Crear tipo de documento"
           }
-          onClose={() => setEditing(false)}
+          onClose={closePanel}
         >
-          <CatalogForm
-            item={selected}
-            key={selected?.id ?? "new"}
-            onCancel={() => setEditing(false)}
-            onSaved={() => setEditing(false)}
-          />
+          {editing ? (
+            <CatalogForm
+              item={selected}
+              key={selected?.id ?? "new"}
+              onCancel={closePanel}
+              onSaved={closePanel}
+            />
+          ) : (
+            selected && (
+              <CatalogItemDetail
+                item={selected}
+                onInspect={() => setEditing(true)}
+              />
+            )
+          )}
         </SidePanel>
       )}
       <QueryState
@@ -85,16 +125,14 @@ export function CatalogPanel() {
             <CatalogItem
               item={item}
               key={item.id}
-              onEdit={() => {
-                setSelected(item);
-                setEditing(true);
-              }}
+              onInspect={() => setSelectedId(item.id)}
             />
           ))}
-          {query.data?.count === 0 && (
-            <p className="text-sm text-zinc-600">
-              Crea el primer tipo para configurar sus entregables y
-              periodicidades.
+          {isEmptyCatalog && <ImportCatalogControl />}
+          {query.data?.count === 0 && !isEmptyCatalog && (
+            <p className="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700">
+              No hay tipos que coincidan. Prueba otro nombre o cambia los
+              filtros.
             </p>
           )}
           <Pagination
@@ -104,12 +142,14 @@ export function CatalogPanel() {
           />
         </div>
       </QueryState>
-      <details>
-        <summary className="min-h-11 cursor-pointer py-3 text-sm text-blue-800">
-          Importar tipos del catálogo inicial
-        </summary>
-        <ImportCatalogControl />
-      </details>
+      {!isEmptyCatalog && query.data && (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-3 text-sm text-blue-800">
+            Importar tipos del catálogo inicial
+          </summary>
+          <ImportCatalogControl />
+        </details>
+      )}
     </section>
   );
 }

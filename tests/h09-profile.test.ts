@@ -11,7 +11,26 @@ import {
   emptyChecklist,
   parseChecklist,
 } from "@/domain/company-profile/utils/profile";
-import { deadlineDescription } from "@/features/deliverable-templates/utils/template-presentation";
+import type { CatalogRow } from "@/domain/documents/types/document.types";
+import {
+  applyTemplateDeadlines,
+  catalogTemplateItem,
+  templateDeadline,
+} from "@/features/deliverable-templates/utils/template-presentation";
+
+const planilla: CatalogRow = {
+  id: "12345678-1234-4234-8234-123456789012",
+  code: "laboral_planilla",
+  name: "Planilla",
+  module: "laboral_general",
+  category: "laboral_general",
+  active: true,
+  description: null,
+  suggested_formats: ["pdf"],
+  revision: 0,
+  deleted_at: null,
+  deletion_reason: null,
+};
 
 describe("H09: perfil documental cerrado", () => {
   it.each(TAX_REGIMES)("acepta $code", ({ code }) => {
@@ -83,9 +102,63 @@ describe("H09: perfil documental cerrado", () => {
     expect(documentCondition("tributario_pdt", "tributario")).toBe("always");
   });
   it("expresa el vencimiento sin confundirlo con el inicio", () => {
-    expect(deadlineDescription(null)).toContain("por configurar");
-    expect(deadlineDescription(-3)).toContain("3 días antes");
-    expect(deadlineDescription(10)).toContain("10 días después");
-    expect(deadlineDescription(0)).toContain("Al cierre");
+    const { configuration } = catalogTemplateItem(planilla, 1);
+    expect(templateDeadline(configuration)).toBe("Sin plazo");
+    expect(
+      templateDeadline({
+        ...configuration,
+        frequency: "quincenal",
+        deadline_offset_days: 0,
+      }),
+    ).toBe("Al cierre del periodo");
+    expect(
+      templateDeadline({
+        ...configuration,
+        frequency: "eventual",
+        deadline_offset_days: 1,
+      }),
+    ).toBe("1 día después del evento");
+    expect(
+      templateDeadline({
+        ...configuration,
+        frequency: "unica",
+        anchor_date: "2026-11-28",
+        deadline_offset_days: 0,
+      }),
+    ).toBe("Vence el 28/11/2026");
   });
+});
+
+it("aplica un plazo común solo a los recurrentes seleccionados que aún lo necesitan", () => {
+  const base = catalogTemplateItem(planilla, 1);
+  const monthly = {
+    ...base,
+    configuration: { ...base.configuration, frequency: "mensual" as const },
+  };
+  const other = { ...monthly, code: "other" };
+  const existing = {
+    ...monthly,
+    code: "existing",
+    configuration: { ...monthly.configuration, deadline_offset_days: 2 },
+  };
+  const eventual = {
+    ...monthly,
+    code: "eventual",
+    configuration: {
+      ...monthly.configuration,
+      frequency: "eventual" as const,
+    },
+  };
+  const excluded = { ...monthly, code: "excluded", included: false };
+  const items = [monthly, other, existing, eventual, excluded];
+  const updated = applyTemplateDeadlines(
+    items,
+    [monthly, existing, eventual, excluded],
+    0,
+  );
+  const deadlines = updated.map(
+    (item) => item.configuration.deadline_offset_days,
+  );
+  expect(deadlines).toEqual([0, null, 2, null, null]);
+  expect(monthly.configuration.deadline_offset_days).toBeNull();
 });

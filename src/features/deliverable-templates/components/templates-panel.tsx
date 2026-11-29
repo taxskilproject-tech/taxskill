@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import Link from "next/link";
 
 import { Button } from "@/components/atoms/button";
 import { FeedbackMessage } from "@/components/molecules/feedback-message";
@@ -9,11 +9,18 @@ import { DOCUMENT_CATALOG_TEMPLATES } from "@/domain/documents/constants/catalog
 import { deliverableTemplatesSchema } from "@/domain/documents/contracts/template.schema";
 import { QueryState } from "@/features/access/components/query-state";
 import { useCommand } from "@/features/access/hooks/use-command";
+import { usePresentation } from "@/features/access/hooks/use-presentation";
 import { TemplateWorkspace } from "@/features/deliverable-templates/components/template-workspace";
 import { useDocumentQuery } from "@/features/documents/hooks/use-document-query";
 
+const REGIME_CODES = TAX_REGIMES.map((item) => item.code);
+
 export function TemplatesPanel() {
-  const [regime, setRegime] = useState("");
+  const [regime, setRegime] = usePresentation(
+    "templateRegime",
+    "",
+    REGIME_CODES,
+  );
   const query = useDocumentQuery(
     "deliverable_templates",
     {},
@@ -32,11 +39,18 @@ export function TemplatesPanel() {
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">Plantillas por régimen</h2>
-      <p className="text-sm text-slate-600">
-        Elige un régimen y revisa sus entregables por módulo. Publicar una
-        versión la deja disponible para empresas nuevas; conserva las empresas
-        ya creadas.
-      </p>
+      <div className="flex flex-wrap items-center gap-x-3 text-sm text-slate-600">
+        <p>
+          Define qué documentos se pedirán a las empresas nuevas de cada
+          régimen.
+        </p>
+        <Link
+          className="inline-flex min-h-11 items-center font-medium text-blue-800 underline underline-offset-4"
+          href="/configuracion?tab=reglas"
+        >
+          Revisar una empresa existente
+        </Link>
+      </div>
       <SelectField
         id="template-regime"
         label="Régimen o categoría tributaria"
@@ -44,11 +58,22 @@ export function TemplatesPanel() {
         onChange={(event) => setRegime(event.target.value)}
       >
         <option value="">Seleccionar régimen</option>
-        {TAX_REGIMES.map((item) => (
-          <option key={item.code} value={item.code}>
-            {item.label}
-          </option>
-        ))}
+        {TAX_REGIMES.map((item) => {
+          const template = query.data?.rows.find(
+            (row) => row.regime_code === item.code,
+          );
+          const state = template?.published
+            ? "Publicada"
+            : template
+              ? "Borrador"
+              : "";
+          return (
+            <option key={item.code} value={item.code}>
+              {item.label}
+              {state && ` · ${state}`}
+            </option>
+          );
+        })}
       </SelectField>
       <QueryState
         error={query.error}
@@ -71,6 +96,12 @@ export function TemplatesPanel() {
         )}
         {regime && !selected && Boolean(query.data?.rows.length) && (
           <p>Este régimen aún no tiene una plantilla preparada.</p>
+        )}
+        {!regime && Boolean(query.data?.rows.length) && (
+          <p className="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700">
+            Selecciona un régimen para revisar sus documentos, completar plazos
+            o ver qué recibirá una empresa nueva.
+          </p>
         )}
         {selected && (
           <TemplateWorkspace
