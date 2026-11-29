@@ -11,6 +11,7 @@ import type {
   UploadIntent,
 } from "@/domain/documents/types/document.types";
 import type { DocumentModule } from "@/domain/documents/types/engine.types";
+import type { CatalogUsage } from "@/domain/documents/types/template.types";
 
 export interface ObligationListProps {
   workerId?: string;
@@ -80,12 +81,27 @@ export interface DownloadProps {
 }
 export interface CatalogFormProps {
   item?: CatalogRow;
-  onSaved: () => void;
+  quick?: { module: DocumentModule; name: string };
+  onSaved: (item: CatalogChoice) => void;
   onCancel: () => void;
 }
+export type CatalogChoice = Pick<
+  CatalogRow,
+  "id" | "module" | "code" | "name" | "category" | "suggested_formats"
+>;
 export interface CatalogItemProps {
   item: CatalogRow;
-  onInspect: () => void;
+  onEdit: () => void;
+  onViewCompanies: () => void;
+}
+export type CatalogSelection =
+  { mode: "create" } | { mode: "edit" | "usage"; id: string };
+export interface CatalogUsageProps {
+  item: CatalogRow;
+}
+export interface CatalogCompanyUsageProps {
+  module: CatalogRow["module"];
+  row: CatalogUsage["rows"][number];
 }
 export interface RuleItemProps {
   rule: RuleRow;
@@ -96,6 +112,7 @@ export interface DocumentLifecycleProps {
   id: string;
   revision: number;
   deleted: boolean;
+  onChanged?: () => void;
 }
 export interface RuleFormProps {
   initialCompanyId?: string;
@@ -104,12 +121,19 @@ export interface RuleFormProps {
   rule?: RuleRow;
 }
 export interface RuleDestinationProps {
-  busy?: boolean;
-  catalog: CatalogRow[];
   rule?: RuleRow;
   companyId: string;
+  module: DocumentModule;
+  modules: readonly DocumentModule[];
   onCompany: (value: string) => void;
   onModule: (value: DocumentModule) => void;
+}
+export interface RuleCatalogPickerProps {
+  companyId: string;
+  module: DocumentModule;
+  selected?: CatalogChoice;
+  onSelect: (choice: CatalogChoice | undefined) => void;
+  onCreate: (name: string) => void;
 }
 export interface FileFieldsProps {
   maximum: number;
@@ -123,11 +147,23 @@ export interface FormatFieldsProps {
   name: string;
   selected?: readonly string[];
   disabled?: boolean;
+  compact?: boolean;
 }
 export interface SlotFieldsProps {
   position: number;
   maximum: number;
   spec?: SlotSpec;
+  compact?: boolean;
+  onSummaryChange?: (summary: SlotFileSummary) => void;
+}
+export interface SlotFileSummary {
+  label: string;
+  formats: readonly string[];
+}
+export interface RuleSlotListProps {
+  files: SlotFileSummary[];
+  selected: number;
+  onSelect: (position: number) => void;
 }
 
 export type RuleOperationsProps = Pick<RuleItemProps, "rule">;

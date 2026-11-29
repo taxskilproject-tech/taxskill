@@ -19,7 +19,10 @@ export function useAction<T>(): ActionState<T> {
     };
   }, []);
 
-  async function run(work: () => Promise<OperationResult<T>>) {
+  async function run(
+    work: () => Promise<OperationResult<T>>,
+    onSucceeded?: (data: T) => void,
+  ) {
     if (active.current) return false;
     active.current = true;
     setBusy(true);
@@ -33,6 +36,7 @@ export function useAction<T>(): ActionState<T> {
         return false;
       }
       setResult(response.data);
+      onSucceeded?.(response.data);
       return true;
     } catch (cause) {
       if (mounted.current) setError(normalizeOperationError(cause).message);

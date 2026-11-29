@@ -27,6 +27,11 @@ export const FREQUENCY_LABELS = {
   eventual: "Eventual",
   personalizada: "Personalizada",
 } as const;
+export const PRIORITY_LABELS = {
+  alta: "Alta",
+  media: "Media",
+  baja: "Baja",
+} as const;
 export const MODULE_LABELS = {
   tributario: "Tributario",
   laboral_general: "Laboral general",

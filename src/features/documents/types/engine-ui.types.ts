@@ -11,6 +11,7 @@ import type {
   EngineVersion,
   Frequency,
 } from "@/domain/documents/types/engine.types";
+import type { CatalogChoice } from "@/features/documents/types/document-ui.types";
 
 export interface RecurrenceFieldsProps {
   frequency: Frequency | null;
@@ -18,6 +19,7 @@ export interface RecurrenceFieldsProps {
   configuration?: RecurrenceConfiguration;
   allowEventual?: boolean;
   allowIncomplete?: boolean;
+  compact?: boolean;
 }
 export type RecurrenceConfiguration = Pick<
   EngineVersion,
@@ -27,22 +29,41 @@ export interface DeadlineFieldsProps {
   initial?: number | null;
   eventual: boolean;
   allowIncomplete?: boolean;
+  compact?: boolean;
 }
 export interface RuleMetadataProps {
-  companyId?: string;
   rule?: RuleRow;
   maximum: number;
   onMaximum: (value: number) => void;
 }
-export type RuleStartFieldsProps = Pick<RuleMetadataProps, "rule" | "companyId">;
+export type RulePriorityProps = Pick<RuleMetadataProps, "rule">;
+export interface RuleStartFieldsProps {
+  companyId?: string;
+  rule?: RuleRow;
+  compact?: boolean;
+}
 export interface RuleSlotsProps {
   maximum: number;
   slots?: SlotSpec[];
+  compact?: boolean;
 }
 export interface RuleConditionsProps {
   frequency: Frequency;
   module: DocumentModule;
   configuration?: EngineVersion;
+  initialStage?: string;
+}
+export interface RuleScheduleProps extends RuleStartFieldsProps {
+  module: DocumentModule;
+  frequency: Frequency;
+  maximum: number;
+  setFrequency: RecurrenceFieldsProps["onFrequency"];
+  setMaximum: RuleMetadataProps["onMaximum"];
+  selectedType?: CatalogChoice;
+}
+export interface RuleFinalProps
+  extends RuleResponsibilityProps, RulePreviewProps {
+  summary: FormData | null;
 }
 export interface RuleResponsibilityProps {
   companyId: string;

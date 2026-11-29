@@ -80,10 +80,6 @@ export interface TemplateAddProps {
   initialQuery?: string;
   onAdd: (item: CatalogRow) => void;
 }
-export interface CatalogUsageProps {
-  id: string;
-}
-
 export interface TemplateDeadlinesProps {
   items: TemplateItem[];
   busy: boolean;

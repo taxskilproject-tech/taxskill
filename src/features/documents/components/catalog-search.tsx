@@ -8,6 +8,7 @@ import type { CatalogSearchProps } from "@/features/documents/types/configuratio
 export function CatalogSearch({
   busy,
   onSearch,
+  onChange,
   initialQuery = "",
 }: CatalogSearchProps) {
   const [query, setQuery] = useState(initialQuery);
@@ -22,7 +23,10 @@ export function CatalogSearch({
           maxLength={200}
           value={query}
           placeholder="Nombre o código del tipo…"
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            onChange?.(e.target.value);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();

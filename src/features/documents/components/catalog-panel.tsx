@@ -9,29 +9,30 @@ import { catalogRowSchema } from "@/domain/documents/contracts/document.schema";
 import { Pagination } from "@/features/access/components/pagination";
 import { QueryState } from "@/features/access/components/query-state";
 import { CatalogForm } from "@/features/documents/components/catalog-form";
-import {
-  CatalogItem,
-  CatalogItemDetail,
-} from "@/features/documents/components/catalog-item";
+import { CatalogItem } from "@/features/documents/components/catalog-item";
+import { CatalogUsage } from "@/features/documents/components/catalog-usage";
 import { ConfigurationFilters } from "@/features/documents/components/configuration-filters";
+import { DocumentLifecycle } from "@/features/documents/components/document-lifecycle";
 import { ImportCatalogControl } from "@/features/documents/components/import-catalog-control";
 import { useConfigurationFilters } from "@/features/documents/hooks/use-configuration-filters";
 import { useDocumentQuery } from "@/features/documents/hooks/use-document-query";
+import type { CatalogSelection } from "@/features/documents/types/document-ui.types";
 
 const catalogSchema = z.object({
   rows: z.array(catalogRowSchema),
   count: z.number(),
 });
 export function CatalogPanel() {
-  const [editing, setEditing] = useState(false);
-  const [selectedId, setSelectedId] = useState<string>();
+  const [selection, setSelection] = useState<CatalogSelection>();
   const filters = useConfigurationFilters("catalog");
   const { page, setPage } = filters;
   const query = useDocumentQuery("catalog", filters.input, catalogSchema);
+  const selectedId = selection?.mode === "create" ? undefined : selection?.id;
   const selected = query.data?.rows.find((item) => item.id === selectedId);
+  const editing =
+    selection?.mode === "edit" && selected && !selected.deleted_at;
   function closePanel() {
-    setSelectedId(undefined);
-    setEditing(false);
+    setSelection(undefined);
   }
   const isEmptyCatalog =
     query.data?.count === 0 &&
@@ -48,12 +49,7 @@ export function CatalogPanel() {
             Tipos de documentos disponibles en el estudio.
           </p>
         </div>
-        <Button
-          onClick={() => {
-            setSelectedId(undefined);
-            setEditing(true);
-          }}
-        >
+        <Button onClick={() => setSelection({ mode: "create" })}>
           Crear tipo de documento
         </Button>
       </div>
@@ -79,32 +75,41 @@ export function CatalogPanel() {
         resource="catalog"
         busy={query.isFetching}
       />
-      {(editing || selected) && (
+      {(editing || selection?.mode === "create") && (
         <SidePanel
-          title={
-            !editing && selected
-              ? selected.name
-              : selected
-                ? "Editar tipo de documento"
-                : "Crear tipo de documento"
-          }
           onClose={closePanel}
+          title={
+            editing
+              ? "Editar entregable del catálogo"
+              : "Crear tipo de documento"
+          }
         >
-          {editing ? (
-            <CatalogForm
-              item={selected}
-              key={selected?.id ?? "new"}
-              onCancel={closePanel}
-              onSaved={closePanel}
-            />
-          ) : (
-            selected && (
-              <CatalogItemDetail
-                item={selected}
-                onInspect={() => setEditing(true)}
-              />
-            )
+          <CatalogForm
+            item={selected}
+            onCancel={closePanel}
+            onSaved={closePanel}
+          />
+          {editing && (
+            <details className="mt-3 rounded-lg border border-slate-200 bg-white px-3">
+              <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">
+                Más acciones del catálogo
+              </summary>
+              <div className="pb-3">
+                <DocumentLifecycle
+                  deleted={false}
+                  entity="document_types"
+                  id={selected.id}
+                  onChanged={closePanel}
+                  revision={selected.revision}
+                />
+              </div>
+            </details>
           )}
+        </SidePanel>
+      )}
+      {selection?.mode === "usage" && selected && (
+        <SidePanel onClose={closePanel} title="Empresas con este entregable">
+          <CatalogUsage item={selected} />
         </SidePanel>
       )}
       <QueryState
@@ -125,7 +130,10 @@ export function CatalogPanel() {
             <CatalogItem
               item={item}
               key={item.id}
-              onInspect={() => setSelectedId(item.id)}
+              onEdit={() => setSelection({ mode: "edit", id: item.id })}
+              onViewCompanies={() =>
+                setSelection({ mode: "usage", id: item.id })
+              }
             />
           ))}
           {isEmptyCatalog && <ImportCatalogControl />}

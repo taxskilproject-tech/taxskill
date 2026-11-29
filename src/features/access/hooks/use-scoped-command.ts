@@ -13,7 +13,11 @@ export function useScopedCommand<Operation extends string, Result>(
   const { context } = useWorkspace();
   const cache = useQueryClient();
   const intent = useRef({ fingerprint: "", requestId: "" });
-  async function submit(operation: Operation, input: Record<string, unknown>) {
+  async function submit(
+    operation: Operation,
+    input: Record<string, unknown>,
+    onSucceeded?: (data: Result) => void,
+  ) {
     const fingerprint = JSON.stringify({ operation, input });
     if (intent.current.fingerprint !== fingerprint)
       intent.current = { fingerprint, requestId: crypto.randomUUID() };
@@ -26,7 +30,7 @@ export function useScopedCommand<Operation extends string, Result>(
       );
       if (result.ok) await cache.invalidateQueries();
       return result;
-    });
+    }, onSucceeded);
     if (succeeded) intent.current = { fingerprint: "", requestId: "" };
     return succeeded;
   }

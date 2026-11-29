@@ -10,7 +10,11 @@ const startSchema = z.object({
   frequency: z.string().nullable(),
   today: z.string(),
 });
-export function RuleStartFields({ rule, companyId }: RuleStartFieldsProps) {
+export function RuleStartFields({
+  rule,
+  companyId,
+  compact,
+}: RuleStartFieldsProps) {
   const enabled = Boolean(rule || companyId);
   const query = useDocumentQuery(
     "rule_start",
@@ -36,17 +40,28 @@ export function RuleStartFields({ rule, companyId }: RuleStartFieldsProps) {
       {query.data && (
         <FormField
           key={`${rule?.id ?? companyId}:${query.data.minimum}`}
+          className={compact ? "min-w-0" : undefined}
           id="rule-start"
-          label={rule ? "Aplicar cambios desde" : "Empezar a solicitar desde"}
+          label={
+            rule
+              ? "Aplicar cambios desde"
+              : compact
+                ? "Inicio de solicitud"
+                : "Empezar a solicitar desde"
+          }
           type="date"
           name={rule ? "effective_from" : "control_start_date"}
           defaultValue={query.data.minimum}
           min={query.data.minimum}
           required
           hint={
-            rule
-              ? "Se muestra el próximo periodo permitido. Puedes elegir un inicio de periodo posterior; lo ya emitido conserva sus condiciones."
-              : "La fecha se interpreta en Lima. El primer periodo será el que contenga esta fecha; no se generan periodos anteriores."
+            compact
+              ? rule
+                ? "Desde el próximo periodo permitido."
+                : "Se usa el periodo que contiene esta fecha."
+              : rule
+                ? "Se muestra el próximo periodo permitido. Puedes elegir un inicio de periodo posterior; lo ya emitido conserva sus condiciones."
+                : "La fecha se interpreta en Lima. El primer periodo será el que contenga esta fecha; no se generan periodos anteriores."
           }
         />
       )}

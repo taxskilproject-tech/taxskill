@@ -13,6 +13,7 @@ export function DocumentLifecycle({
   id,
   revision,
   deleted,
+  onChanged,
 }: DocumentLifecycleProps) {
   const command = useDocumentCommand();
   const [opened, setOpened] = useState(false);
@@ -32,8 +33,10 @@ export function DocumentLifecycle({
           reason,
         },
       )
-    )
+    ) {
       close();
+      onChanged?.();
+    }
   }
   return (
     <div className="space-y-3">

@@ -14,13 +14,18 @@ export function RecurrenceFields({
   configuration,
   allowEventual = true,
   allowIncomplete = false,
+  compact = false,
 }: RecurrenceFieldsProps) {
   const frequencies = allowEventual
     ? FREQUENCIES
     : FREQUENCIES.filter((item) => item !== "eventual");
   return (
-    <fieldset className="space-y-4">
-      <legend className="text-sm font-semibold">Frecuencia y plazo</legend>
+    <fieldset
+      className={compact ? "grid grid-cols-2 items-start gap-2" : "space-y-4"}
+    >
+      <legend className={compact ? "sr-only" : "text-sm font-semibold"}>
+        Frecuencia y plazo
+      </legend>
       <SelectField
         id="rule-frequency"
         label="Periodicidad"
@@ -42,7 +47,10 @@ export function RecurrenceFields({
           </option>
         ))}
       </SelectField>
-      <div className="grid gap-4 sm:grid-cols-2" key={frequency}>
+      <div
+        className={compact ? "contents" : "grid gap-4 sm:grid-cols-2"}
+        key={frequency}
+      >
         {frequency === "personalizada" && (
           <>
             <FormField
@@ -86,15 +94,32 @@ export function RecurrenceFields({
             initial={configuration ? configuration.deadline_offset_days : 0}
             eventual={frequency === "eventual"}
             allowIncomplete={allowIncomplete}
+            compact={compact}
           />
         )}
       </div>
-      <p className="text-sm text-zinc-600">
-        Fechas de Lima. No se trasladan vencimientos por fines de semana ni
-        feriados.
+      <p
+        className={
+          compact
+            ? "col-span-full text-xs text-slate-600"
+            : "text-sm text-zinc-600"
+        }
+      >
+        {compact &&
+          frequency !== "unica" &&
+          (frequency === "eventual"
+            ? "El plazo se cuenta desde el evento. "
+            : "El plazo se cuenta desde el cierre del periodo. ")}
+        Fechas de Lima, sin ajustes por fines de semana ni feriados.
       </p>
       {frequency === "personalizada" && (
-        <p className="text-sm text-zinc-600">
+        <p
+          className={
+            compact
+              ? "col-span-full text-xs text-slate-600"
+              : "text-sm text-zinc-600"
+          }
+        >
           Los intervalos mensuales conservan el día del ancla y lo recuperan
           después de un mes corto.
         </p>

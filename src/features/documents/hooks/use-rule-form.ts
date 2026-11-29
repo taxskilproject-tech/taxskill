@@ -1,8 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { z } from "zod";
 
-import { catalogRowSchema } from "@/domain/documents/contracts/document.schema";
 import type {
   DocumentModule,
   Frequency,
@@ -11,14 +9,14 @@ import { useFormSteps } from "@/features/access/hooks/use-form-steps";
 import type { SubmitEvent } from "@/features/access/types/access-ui.types";
 import { useWorkspace } from "@/features/auth/providers/workspace-context";
 import { useDocumentCommand } from "@/features/documents/hooks/use-document-command";
-import { useDocumentQuery } from "@/features/documents/hooks/use-document-query";
-import type { RuleFormProps } from "@/features/documents/types/document-ui.types";
+import type {
+  CatalogChoice,
+  RuleFormProps,
+} from "@/features/documents/types/document-ui.types";
+import { availableDocumentModules } from "@/features/documents/utils/catalog-choice";
 import { parseRequirementForm } from "@/features/documents/utils/requirement-input";
 
-const catalogSchema = z.object({
-  rows: z.array(catalogRowSchema),
-  count: z.number(),
-});
+const LAST_RULE_STEP = 2;
 export function useRuleForm({
   onSaved,
   rule,
@@ -27,14 +25,26 @@ export function useRuleForm({
 }: RuleFormProps) {
   const { context } = useWorkspace();
   const form = useRef<HTMLFormElement>(null);
-  const [page, setPage] = useState(1);
-  const [catalogQuery, setCatalogQuery] = useState("");
-  const [companyId, setCompanyId] = useState(
-    rule?.company_id ?? initialCompanyId ?? "",
+  const [companyId, chooseCompany] = useState(
+    rule?.company_id ??
+      context.companies.find(
+        (item) => item.id === initialCompanyId && item.status === "active",
+      )?.id ??
+      "",
   );
-  const [module, setModule] = useState<DocumentModule>(
+  const [preferredModule, chooseModule] = useState<DocumentModule>(
     rule?.module ?? initialModule ?? "tributario",
   );
+  const profile = context.companies.find(
+    (company) => company.id === companyId,
+  )?.documentary_profile;
+  const modules = availableDocumentModules(profile);
+  const documentModule =
+    rule?.module ??
+    (modules.includes(preferredModule)
+      ? preferredModule
+      : (modules[0] ?? preferredModule));
+  const [selectedType, setSelectedType] = useState<CatalogChoice>();
   const [frequency, setFrequency] = useState<Frequency>(
     rule?.configuration.frequency ?? "mensual",
   );
@@ -43,22 +53,39 @@ export function useRuleForm({
       context.organization.settings.default_max_file_bytes,
   );
   const [validation, setValidation] = useState<string | null>(null);
-  const catalog = useDocumentQuery(
-    "catalog",
-    {
-      page,
-      q: catalogQuery,
-      active: true,
-      module: rule?.module ?? initialModule,
-    },
-    catalogSchema,
-  );
   const command = useDocumentCommand();
-  const steps = useFormSteps(form, 4);
+  const steps = useFormSteps(form, LAST_RULE_STEP + 1);
+  function setCompanyId(id: string) {
+    chooseCompany(id);
+    selectType(undefined);
+  }
+  function setModule(next: DocumentModule) {
+    chooseModule(next);
+    selectType(undefined);
+  }
+  function selectType(choice: CatalogChoice | undefined) {
+    setSelectedType(choice);
+    const eventStage =
+      choice?.category === "ingreso" || choice?.category === "cese";
+    setFrequency(eventStage ? "eventual" : "mensual");
+    setValidation(null);
+  }
+  function selectStep(step: number) {
+    if (step > 0 && !rule && !selectedType) {
+      setValidation("Elige o crea un tipo de documento para continuar.");
+      form.current
+        ?.querySelector<HTMLElement>(
+          companyId ? "#rule-catalog-search" : "#rule-company",
+        )
+        ?.focus();
+      return;
+    }
+    steps.select(step);
+  }
   async function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (steps.step < 3) {
-      steps.next();
+    if (steps.step < LAST_RULE_STEP) {
+      selectStep(steps.step + 1);
       return;
     }
     if (!steps.validate()) return;
@@ -80,22 +107,19 @@ export function useRuleForm({
   }
   return {
     form,
-    page,
-    setPage,
     companyId,
     setCompanyId,
-    module,
+    module: documentModule,
+    modules,
     setModule,
     frequency,
     setFrequency,
     maximum,
     setMaximum,
     validation,
-    catalog,
-    searchCatalog: (query: string) => {
-      setCatalogQuery(query);
-      setPage(1);
-    },
+    selectedType,
+    selectType,
+    selectStep,
     command,
     steps,
     submit,

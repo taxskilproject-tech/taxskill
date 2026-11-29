@@ -8,6 +8,7 @@ export function DeadlineFields({
   initial,
   eventual,
   allowIncomplete,
+  compact,
 }: DeadlineFieldsProps) {
   const [mode, setMode] = useState(
     initial === 0
@@ -26,15 +27,27 @@ export function DeadlineFields({
         ? String(Number(days) * (mode === "before" ? -1 : 1))
         : "";
   return (
-    <div className="space-y-3">
+    <div className={compact ? "contents" : "space-y-3"}>
       <SelectField
         id="deadline-mode"
-        label={eventual ? "Plazo desde el evento" : "Cuándo vence cada periodo"}
+        label={
+          compact
+            ? "Vencimiento"
+            : eventual
+              ? "Plazo desde el evento"
+              : "Cuándo vence cada periodo"
+        }
         value={mode}
         onChange={(event) => setMode(event.target.value)}
       >
         <option value="close">
-          {eventual ? "El día del evento" : "Al cierre del periodo"}
+          {compact
+            ? eventual
+              ? "Día del evento"
+              : "Al cierre"
+            : eventual
+              ? "El día del evento"
+              : "Al cierre del periodo"}
         </option>
         <option value="after">Días después</option>
         <option value="before">Días antes</option>
@@ -42,7 +55,7 @@ export function DeadlineFields({
       {mode !== "close" && (
         <FormField
           id="deadline-days"
-          label="Cantidad de días calendario"
+          label={compact ? "Días calendario" : "Cantidad de días calendario"}
           type="number"
           min={1}
           max={366}
@@ -52,11 +65,13 @@ export function DeadlineFields({
         />
       )}
       <input type="hidden" name="deadline_offset_days" value={value} />
-      <p className="text-xs text-slate-600">
-        {eventual
-          ? "Se cuenta desde la fecha del evento."
-          : "Se cuenta desde el último día del periodo, no desde la fecha en que comienza a solicitarse."}
-      </p>
+      {!compact && (
+        <p className="text-xs text-slate-600">
+          {eventual
+            ? "Se cuenta desde la fecha del evento."
+            : "Se cuenta desde el último día del periodo, no desde la fecha en que comienza a solicitarse."}
+        </p>
+      )}
     </div>
   );
 }

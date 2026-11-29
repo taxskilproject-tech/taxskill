@@ -18,7 +18,10 @@ export interface ActionState<T> {
   busy: boolean;
   error: string | null;
   result: T | null;
-  run: (work: () => Promise<OperationResult<T>>) => Promise<boolean>;
+  run: (
+    work: () => Promise<OperationResult<T>>,
+    onSucceeded?: (data: T) => void,
+  ) => Promise<boolean>;
   clear: () => void;
 }
 export interface FormActionProps {

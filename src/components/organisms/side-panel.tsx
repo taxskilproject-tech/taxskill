@@ -78,12 +78,17 @@ export function SidePanel({
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5"
           hidden={confirming}
           onChangeCapture={(event) => {
-            if (event.target instanceof Element && event.target.closest("form"))
+            if (
+              event.target instanceof Element &&
+              event.target.closest("dialog") === dialog.current &&
+              event.target.closest("form")
+            )
               dirty.current = true;
           }}
           onClickCapture={(event) => {
             if (!(event.target instanceof Element)) return;
             if (
+              event.target.closest("dialog") !== dialog.current ||
               event.target.closest("button")?.textContent?.trim() !==
                 "Cancelar" ||
               !dirty.current

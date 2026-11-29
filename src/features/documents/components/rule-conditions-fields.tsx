@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { CheckboxField } from "@/components/molecules/checkbox-field";
 import { SelectField } from "@/components/molecules/select-field";
+import { EMPLOYMENT_STAGES } from "@/domain/workers/constants/workers";
 import type { RuleConditionsProps } from "@/features/documents/types/engine-ui.types";
 
 const EVENTS = [
@@ -24,12 +25,18 @@ export function RuleConditionsFields({
   frequency,
   module,
   configuration,
+  initialStage,
 }: RuleConditionsProps) {
   const conditions = configuration?.applicability_conditions;
   const [stage, setStage] = useState<string>(
-    conditions?.employment_stage ?? "any",
+    conditions?.employment_stage ??
+      EMPLOYMENT_STAGES.find((value) => value === initialStage) ??
+      "any",
   );
   const worker = module === "laboral_trabajador";
+  if (!worker && frequency !== "eventual") {
+    return <input name="employment_stage" type="hidden" value="any" />;
+  }
   const defaultEvents =
     stage === "cese"
       ? ["worker_terminated"]
@@ -61,8 +68,8 @@ export function RuleConditionsFields({
             <option value="cese">Cese, mediante evento</option>
           </SelectField>
           <p className="text-sm text-zinc-600">
-            El entregable se aplica a cada etapa laboral elegible de la empresa.
-            El expediente y sus operaciones se completan en H05.
+            El entregable se aplica a los trabajadores que correspondan a la
+            etapa elegida.
           </p>
         </>
       ) : (

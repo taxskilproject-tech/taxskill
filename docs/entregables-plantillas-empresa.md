@@ -22,6 +22,14 @@ Se conserva `/configuracion?tab=reglas` para enlaces anteriores, con etiqueta **
 5. Crea empresa en tres pasos: Datos → Módulos y cobertura → Resumen de entregables. Se confirma la versión publicada usada por el resumen.
 6. Asigna accesos mediante Usuarios y luego responsable elegible en la ficha de empresa. Los tipos iniciales esperan hasta ese momento; no se concede ningún permiso al elegir responsable.
 
+Para añadir una solicitud a una empresa existente, abre **Entregables por empresa**, elige la empresa y pulsa **Nuevo entregable**. El asistente tiene tres pasos.
+
+1. **Documento.** Selecciona el módulo y busca un tipo del catálogo. Si falta, usa **Crear tipo de documento** en el mismo asistente. El tipo se guarda en el catálogo del estudio y queda seleccionado al volver.
+2. **Inicio, plazo y archivos.** Configura el inicio, la periodicidad, el vencimiento y la prioridad en **Configuración de entrega**. **Archivos requeridos** muestra todos los archivos por nombre y formato en el orden en que se agregaron. Pulsa la fila del archivo que quieras ajustar. **Detalle y cumplimiento** incluye la descripción, el límite general por archivo y su participación en el cumplimiento documental.
+3. **Responsable y guardado.** Guarda como borrador o activa con un responsable elegible. La solicitud de la empresa se guarda en este paso. Si cancelas el asistente después de crear un tipo, ese tipo sigue disponible en el catálogo.
+
+En **Entregables por empresa** se indica la prioridad actual. Para cambiarla, pulsa **Editar**, actualízala en el paso 2 y confirma la nueva versión en el paso 3.
+
 ## Regímenes y checklist
 
 | Código persistido | Etiqueta |

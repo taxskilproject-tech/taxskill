@@ -18,6 +18,7 @@ export function useFormSteps(
       element.closest("[data-form-step]")?.getAttribute("data-form-step") ?? 0,
     );
     setStep(owner);
+    element.closest("details")?.setAttribute("open", "");
     element.dispatchEvent(new CustomEvent("form-reveal", { bubbles: true }));
     requestAnimationFrame(() => {
       if (
