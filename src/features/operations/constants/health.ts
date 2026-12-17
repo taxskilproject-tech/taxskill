@@ -1,3 +1,5 @@
+// Configuración acordada para TaxSkill mientras los envíos externos estén pausados.
+export const CURRENT_OPERATION_MODE = "generation_only";
 export const REQUIRED_PRODUCTION_JOBS = [
   "h08-generation",
   "h06-notifications-dispatch",

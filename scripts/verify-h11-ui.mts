@@ -182,6 +182,19 @@ async function auditWorkspace(page: Page, email: string, companyId: string) {
     email.split("@")[0] + " · " + views.length + " vistas en cinco anchos",
   );
   if (!admin) return;
+  const mode = page.locator("#operation-mode");
+  await mode.waitFor();
+  if ((await mode.inputValue()) !== "generation_only")
+    throw new Error("UNEXPECTED_OPERATION_MODE");
+  await page.getByText(/deben permanecer pausados/).waitFor();
+  if (await page.getByText(/No se pudo consultar la preparación/).count())
+    throw new Error("PREPARATION_CHECK_FAILED");
+  await mode.selectOption("production");
+  await page
+    .getByText(/Avisos y resumen diario.*no está configurado/)
+    .waitFor();
+  await mode.selectOption("generation_only");
+  checks.push("Evaluación de generación con WhatsApp pausado y modo completo");
   await page.goto(origin + "/configuracion?tab=historial");
   const profiles = page.waitForResponse(
     (response) =>

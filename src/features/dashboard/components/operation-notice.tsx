@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { useWorkspace } from "@/features/auth/providers/workspace-context";
+import { CURRENT_OPERATION_MODE } from "@/features/operations/constants/health";
 import { loadOperations } from "@/features/operations/repositories/operations.repository";
 import { evaluateOperationsHealth } from "@/features/operations/utils/evaluate-operations-health";
 import { useDataScope } from "@/lib/query/hooks/use-data-scope";
@@ -20,7 +21,7 @@ export function OperationNotice() {
     data &&
     evaluateOperationsHealth({
       snapshot: data,
-      mode: "production",
+      mode: CURRENT_OPERATION_MODE,
       now: Date.parse(data.checked_at),
     });
   if (!error && !evaluation?.issues.length) return null;

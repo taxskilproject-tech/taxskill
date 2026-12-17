@@ -5,6 +5,23 @@ import { OperationsStatus } from "@/features/operations/components/operations-st
 
 import { healthyOperations } from "./fixtures/operations";
 
+it("separa la salud de Cron de la preparación de las empresas", () => {
+  const snapshot = healthyOperations();
+  snapshot.jobs = snapshot.jobs.filter(
+    (job) => job.name !== "h06-notifications-dispatch",
+  );
+  const html = renderToStaticMarkup(
+    <OperationsStatus
+      mode="generation_only"
+      snapshot={{ ...snapshot, pending_preparation: 43 }}
+    />,
+  );
+  expect(html).toContain("empresas activas · 43");
+  expect(html).toContain("Ver pendientes por empresa");
+  expect(html).toContain("deben permanecer pausados");
+  expect(html).not.toContain("no está configurado");
+});
+
 it("muestra fallos de automatización aunque Cron haya terminado correctamente", () => {
   const snapshot = { ...healthyOperations(), automation_failures: 2 };
   const html = renderToStaticMarkup(<OperationsStatus snapshot={snapshot} />);
@@ -32,8 +49,12 @@ it("avisa de jobs ausentes aunque el cleanup esté sano", () => {
     (job) => job.name === "h03-staging-cleanup",
   );
   const html = renderToStaticMarkup(<OperationsStatus snapshot={snapshot} />);
-    expect(html).toContain("El proceso «Generación documental» no está configurado");
-    expect(html).toContain("El proceso «Avisos y resumen diario» no está configurado");
+  expect(html).toContain(
+    "El proceso «Generación documental» no está configurado",
+  );
+  expect(html).toContain(
+    "El proceso «Avisos y resumen diario» no está configurado",
+  );
 });
 it("distingue prepublicación explícita sin cambiar la programación ni ocultar fallos", () => {
   const snapshot = healthyOperations();

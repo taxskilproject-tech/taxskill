@@ -32,8 +32,11 @@ export function evaluateOperationsHealth({
   mode,
   now,
 }: HealthEvaluationInput): HealthEvaluation {
-  const required =
-    mode === "production" ? REQUIRED_PRODUCTION_JOBS : ["h03-staging-cleanup"];
+  const dispatch = "h06-notifications-dispatch";
+  const required = REQUIRED_PRODUCTION_JOBS.filter((job) => {
+    if (mode === "prepublication") return job === "h03-staging-cleanup";
+    return mode === "production" || job !== dispatch;
+  });
   const jobIssues = required.flatMap((name) =>
     evaluateJob(
       snapshot.jobs.find((job) => job.name === name),
@@ -41,6 +44,11 @@ export function evaluateOperationsHealth({
       now,
     ),
   );
+  if (
+    mode === "generation_only" &&
+    snapshot.jobs.some((job) => job.name === dispatch && job.active)
+  )
+    jobIssues.push({ code: "WHATSAPP_UNEXPECTED_ACTIVE", job: dispatch });
   const counters = [
     [snapshot.backup_overdue, "BACKUP_OVERDUE"],
     [snapshot.generation_failures, "GENERATION_FAILED"],
@@ -55,7 +63,7 @@ export function evaluateOperationsHealth({
     .map(([, code]) => ({ code }));
   const progressIssues: HealthIssue[] = [];
   if (
-    mode === "production" &&
+    mode !== "prepublication" &&
     snapshot.generation_pending_since &&
     now - Date.parse(snapshot.generation_pending_since) > MAX_PROGRESS_AGE_MS
   )

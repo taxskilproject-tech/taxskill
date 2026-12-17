@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const operationsSnapshotSchema = z.object({
   checked_at: z.iso.datetime({ offset: true }),
+  pending_preparation: z.number().int().nonnegative().nullish(),
   stalled_uploads: z.number().int().nonnegative(),
   rejected_uploads: z.number().int().nonnegative(),
   generation_failures: z.number().int().nonnegative(),

@@ -2,7 +2,7 @@ import type { z } from "zod";
 
 import type { operationsSnapshotSchema } from "@/features/operations/contracts/operations.schema";
 
-export type OperationMode = "production" | "prepublication";
+export type OperationMode = "production" | "prepublication" | "generation_only";
 
 export type RateLimitBucket = "admin" | "receipts";
 

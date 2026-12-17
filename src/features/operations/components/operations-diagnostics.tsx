@@ -8,6 +8,13 @@ export function OperationsDiagnostics({
 }: OperationsDiagnosticsProps) {
   return (
     <div className="space-y-3">
+      {evaluation.mode === "generation_only" && (
+        <FeedbackMessage>
+          Se exige generación documental, limpieza y respaldo vigente. Los
+          avisos automáticos y el resumen de WhatsApp deben permanecer pausados.
+          Cambiar la evaluación no modifica la programación.
+        </FeedbackMessage>
+      )}
       {evaluation.mode === "prepublication" && (
         <FeedbackMessage>
           Evaluación de prepublicación: no exige generación ni WhatsApp activos.
@@ -29,7 +36,7 @@ export function OperationsDiagnostics({
         <FeedbackMessage kind="success">
           {evaluation.status === "paused"
             ? "Prepublicación declarada: controles evaluados sin incidencias. Automatización productiva pendiente."
-            : "Sin incidencias en los controles operativos evaluados."}
+            : "Sin incidencias en los procesos evaluados. La preparación de entregables se revisa por separado."}
         </FeedbackMessage>
       )}
     </div>

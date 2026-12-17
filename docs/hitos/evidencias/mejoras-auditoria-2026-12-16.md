@@ -47,9 +47,21 @@ El P95 del navegador aumentó en las tres vistas frente a la referencia. En Pend
 
 Una [tercera serie instrumentada](capturas/mejoras-20261216/latency-frames.json) registró el primer fotograma en que el resultado ocupó espacio visible y conservó el tiempo de espera del ejecutor. El P95 de ese fotograma fue 370 ms en Inicio, 377 ms en Archivos y 374 ms en Pendientes. El ejecutor terminó de detectar los resultados a los 414, 491 y 468 ms respectivamente. En Pendientes el P95 de recepción del HTML fue 30 ms y el de inicio de la primera consulta de reportes fue 296 ms desde la navegación. La mayor parte de la espera ocurrió antes de iniciar esa consulta. No se reprodujo el pico de un segundo en esta serie. La causa del pico anterior sigue abierta.
 
+## Operación en Cloud
+
+El commit `a2c012e` se publicó en Vercel y se comprobó en el dominio canónico con las 11 rutas y sus títulos. [Validación de GitHub](https://github.com/taxskilproject-tech/taxskill/actions/runs/49966393123).
+
+El 16/12 a las 22:25 de Lima se confirmó una nueva copia cifrada en el bucket privado del proyecto. Se descargó y verificó el manifiesto, la base y el objeto incluido. La restauración en un proyecto Docker vacío validó las 100 migraciones, relaciones, integridad de los bytes y ausencia de sesiones y tareas activas. Se eliminó exclusivamente el laboratorio efímero creado para esa comprobación. La copia permanece dentro del proyecto y comparte su riesgo de indisponibilidad.
+
+Después de registrar la restauración, se activó `h08-generation` para todas las empresas elegibles. Se observaron varias ejecuciones correctas de Cron sin fallos de generación. Las reglas en preparación requieren una cuenta con permiso de entrega y una asignación explícita. No se cambiaron permisos ni responsables. Se mantiene la pausa de avisos y WhatsApp.
+
+El panel separa la salud de los procesos del número de entregables pendientes de preparación en empresas activas. El cálculo temporal usa el reloj del servidor que registra las ejecuciones. Se detectó un desfase entre el equipo local y la base que producía falsas alertas.
+
+La revisión operativa pasó 520 pruebas en 78 archivos y [23 recorridos locales](capturas/mejoras-20261216/checks-operacion.json), incluidos los modos con y sin WhatsApp. Tras la inspección a 320 px se acortaron las etiquetas del selector.
+
 ## Pendientes de aceptación y operación
 
-- Operaciones debe conciliar la copia de Cloud con el ejecutor y el almacenamiento, confirmar la retención y validar la recuperación con volumen representativo. La última fecha observada en la auditoría sigue sin reconfirmarse.
-- Producto y Operaciones deben confirmar qué empresas participarán, separar cuentas ficticias, revisar el atraso y autorizar destinatarios antes de habilitar generación y avisos. No se enviaron mensajes ni se alteró la programación.
+- Por decisión del usuario, la copia diaria y el monitoreo automático siguen sin programarse. La copia manual deja de cumplir el objetivo después de 24 horas. Quedan pendientes retención efectiva y recuperación con volumen representativo.
+- El administrador indicará las cuentas por empresa y módulo antes de asignar accesos. Mantener WhatsApp pausado hasta autorización expresa y verificación de destinatarios.
 - Falta comprobar dispositivos físicos, zoom real al 200 %, lector de pantalla, tiempos con usuarios y retorno visual desde un expediente con reingreso. La suite SQL incluye H05.
 - El directorio de edición aún reúne los lotes autorizados en memoria. Falta medir concurrencia, tiempos por guardado y memoria de Excel y PDF en dispositivos móviles. La prueba de 30.000 filas comprueba la recolección de lotes en memoria, sin generar archivos de ese tamaño.

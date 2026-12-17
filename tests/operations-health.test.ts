@@ -5,6 +5,32 @@ import { evaluateOperationsHealth } from "@/features/operations/utils/evaluate-o
 
 import { healthyOperations, operationNow } from "./fixtures/operations";
 
+it("vigila la generación y detecta envíos activos durante la pausa aprobada", () => {
+  const snapshot = healthyOperations();
+  const check = () =>
+    evaluateOperationsHealth({
+      snapshot,
+      mode: "generation_only",
+      now: operationNow,
+    });
+  expect(check().issues).toContainEqual({
+    code: "WHATSAPP_UNEXPECTED_ACTIVE",
+    job: "h06-notifications-dispatch",
+  });
+  snapshot.jobs = snapshot.jobs.filter(
+    (job) => job.name !== "h06-notifications-dispatch",
+  );
+  expect(check().status).toBe("healthy");
+  snapshot.backup_overdue = true;
+  snapshot.generation_pending_since = "2026-10-19T10:00:00Z";
+  snapshot.jobs = snapshot.jobs.filter((job) => job.name !== "h08-generation");
+  expect(check().issues.map((issue) => issue.code)).toEqual([
+    "JOB_MISSING",
+    "BACKUP_OVERDUE",
+    "GENERATION_NO_PROGRESS",
+  ]);
+});
+
 it("exige el inventario completo incluso si cleanup funciona", () => {
   const snapshot = healthyOperations();
   snapshot.jobs = snapshot.jobs.filter(

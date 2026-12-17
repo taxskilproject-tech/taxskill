@@ -10,13 +10,14 @@ import { formatLimaDateTime } from "@/domain/time/utils/instant";
 import { QueryState } from "@/features/access/components/query-state";
 import { useWorkspace } from "@/features/auth/providers/workspace-context";
 import { OperationsStatus } from "@/features/operations/components/operations-status";
+import { CURRENT_OPERATION_MODE } from "@/features/operations/constants/health";
 import { loadOperations } from "@/features/operations/repositories/operations.repository";
 import type { OperationMode } from "@/features/operations/types/operations.types";
 import { useDataScope } from "@/lib/query/hooks/use-data-scope";
 import { createScopedQueryKey } from "@/lib/query/utils/query-keys";
 
 export function OperationsPanel() {
-  const [mode, setMode] = useState<OperationMode>("production");
+  const [mode, setMode] = useState<OperationMode>(CURRENT_OPERATION_MODE);
   const { context } = useWorkspace();
   const scope = useDataScope();
   const query = useQuery({
@@ -40,14 +41,16 @@ export function OperationsPanel() {
           value={mode}
           onChange={(event) =>
             setMode(
-              event.target.value === "prepublication"
-                ? "prepublication"
+              event.target.value === "prepublication" ||
+                event.target.value === "generation_only"
+                ? event.target.value
                 : "production",
             )
           }
         >
-          <option value="production">Operación productiva esperada</option>
-          <option value="prepublication">Prepublicación declarada</option>
+          <option value="generation_only">Sin WhatsApp</option>
+          <option value="production">Con WhatsApp</option>
+          <option value="prepublication">Prepublicación</option>
         </SelectField>
         <Button
           loading={query.isFetching}

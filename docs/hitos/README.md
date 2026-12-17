@@ -5,8 +5,8 @@
 | Área | Versión y fecha | Responsable propuesto | Evidencia | Pendiente |
 |---|---|---|---|---|
 | Mejoras de la auditoría | Cloud · 20261216231759 · 16/12 | Desarrollo y QA | [Fases y verificaciones](evidencias/mejoras-auditoria-2026-12-16.md) | Aceptación con usuarios y seguimiento de latencias |
-| Seguimiento documental | H11 · 07/11 | Producto | [Última publicación documentada](evidencias/h11-release-smoke.json) | Confirmar versión activa antes de publicar |
-| Operación y recuperación | H08 · revisión 16/12 | Operaciones | [Alertas observadas](../auditoria-plataforma-2026-12-16.md) | Conciliar copias, destinatarios y pausa de procesos antes del piloto |
+| Seguimiento documental | H11 y revisión 16/12 | Producto | [Verificación de producción](evidencias/mejoras-auditoria-2026-12-16.md) | Completar asignaciones por empresa y módulo |
+| Operación y recuperación | H08 · 16/12 | Operaciones | [Copia, recuperación y generación](evidencias/mejoras-auditoria-2026-12-16.md#operación-en-cloud) | WhatsApp pausado. Programación de copias y monitoreo aplazada por decisión del usuario |
 | Buzón SUNAT | H10 · 30/10 | Integraciones | [Cierre de H10](evidencias/h10-cierre.md) | Mantener visible la cobertura parcial de Mensajes |
 
 ## Cronología

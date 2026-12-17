@@ -1,4 +1,6 @@
 export const HEALTH_MESSAGES: Readonly<Record<string, string>> = {
+  WHATSAPP_UNEXPECTED_ACTIVE:
+    "está activo durante la pausa autorizada de WhatsApp. Revisa la programación de inmediato.",
   AUTOMATION_FAILED:
     "Hay un fallo de automatización. Revisa el proceso y su último avance antes de reintentarlo.",
   BACKUP_OVERDUE:

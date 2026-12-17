@@ -66,7 +66,7 @@ El contenedor n8n local recibe `.envs/local/n8n.env`, no las claves de la aplica
 
 ## Comprobaciones de la consolidación
 
-**Monitor de operación:** `H08_OPERATION_MODE` es una variable **Config** del ejecutor/GitHub, con valores `production` (predeterminado) o `prepublication` para suspensión deliberada. No se agrega al archivo `.env.vercel`. El segundo modo informa `paused` y no elimina alertas por errores, respaldo vencido o cleanup ausente. Ver [operación](operacion-produccion.md#programación-y-monitoreo).
+**Monitor de operación**. `H08_OPERATION_MODE` admite `production` (predeterminado del ejecutor), `generation_only` (generación activa con WhatsApp pausado, autorizado el 16/12/2026) y `prepublication` (suspensión deliberada). No se agrega al archivo `.env.vercel`. Prepublicación informa `paused` y mantiene las alertas por errores, respaldo vencido o limpieza ausente. Ver [operación](operacion-produccion.md#programación-y-monitoreo).
 
 **CI:** `.github/workflows/ci.yml` declara canarios sintéticos públicos, sin acceso a Supabase ni proveedores reales, para compilar y comprobar ausencia de filtraciones. No requiere secrets productivos ni archivos `.env` en PR. Las regresiones ejecutan el verificador desde un directorio sin `.env` y comprueban que cada canario filtrado se rechace sin imprimir su valor. No copiar esos valores a un deployment.
 

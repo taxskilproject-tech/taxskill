@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { formatLimaDateTime } from "@/domain/time/utils/instant";
 import { OperationsDiagnostics } from "@/features/operations/components/operations-diagnostics";
 import { OperationsProgress } from "@/features/operations/components/operations-progress";
@@ -30,6 +32,30 @@ export function OperationsStatus({
         Evaluado: {jobInstant(snapshot.checked_at)}
       </p>
       <OperationsDiagnostics evaluation={evaluation} />
+      {snapshot.pending_preparation === null && (
+        <p role="alert">
+          No se pudo consultar la preparación de entregables. Actualiza el
+          estado.
+        </p>
+      )}
+      {Boolean(snapshot.pending_preparation) && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          <p className="font-medium">
+            Entregables sin responsable en empresas activas ·{" "}
+            {snapshot.pending_preparation}
+          </p>
+          <p>
+            Estas reglas no generarán obligaciones hasta que asignes una cuenta
+            con permiso de entrega en cada módulo.
+          </p>
+          <Link
+            className="inline-flex min-h-11 items-center underline"
+            href="/dashboard"
+          >
+            Ver pendientes por empresa
+          </Link>
+        </div>
+      )}
       <details>
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">
           Métricas y avance de los procesos

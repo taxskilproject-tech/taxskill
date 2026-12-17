@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { isLocalSupabaseUrl } from "../src/config/env/utils/is-local-supabase-url";
 import { operationsSnapshotSchema } from "../src/features/operations/contracts/operations.schema";
+import { pendingPreparationCount } from "../src/features/operations/repositories/preparation.repository";
 import { evaluateOperationsHealth } from "../src/features/operations/utils/evaluate-operations-health";
 import type { Database } from "../src/lib/supabase/types/database.types";
 
@@ -34,19 +35,28 @@ async function main() {
   const envelope = z
     .object({ ok: z.literal(true), data: operationsSnapshotSchema })
     .parse(result.data);
-  const health = envelope.data;
+  const health = {
+    ...envelope.data,
+    pending_preparation: await pendingPreparationCount(
+      client,
+      organizationId,
+      AbortSignal.timeout(15000),
+    ),
+  };
   // Only aggregate counters and job status leave this executor, never payloads or credentials.
   console.info(JSON.stringify(health));
   const operationMode = z
-    .enum(["production", "prepublication"])
+    .enum(["production", "prepublication", "generation_only"])
     .parse(process.env.H08_OPERATION_MODE ?? "production");
   const evaluation = evaluateOperationsHealth({
     snapshot: health,
     mode: operationMode,
-    now: Date.now(),
+    // Cron and checked_at share the database clock, unlike the runner.
+    now: Date.parse(health.checked_at),
   });
   console.info(JSON.stringify(evaluation));
-  if (evaluation.status === "degraded") process.exitCode = 1;
+  if (evaluation.status === "degraded" || health.pending_preparation === null)
+    process.exitCode = 1;
 }
 void main().catch(() => {
   console.error(
