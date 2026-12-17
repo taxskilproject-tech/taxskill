@@ -1,0 +1,452 @@
+[
+  {
+    "path": "dashboard?document_month=2026-10",
+    "samples": [
+      {
+        "htmlMs": 21,
+        "firstReportRequestMs": 208,
+        "lastReportEndMs": 248,
+        "visibleMs": 254
+      },
+      {
+        "htmlMs": 18,
+        "firstReportRequestMs": 161,
+        "lastReportEndMs": 202,
+        "visibleMs": 212
+      },
+      {
+        "htmlMs": 18,
+        "firstReportRequestMs": 223,
+        "lastReportEndMs": 273,
+        "visibleMs": 284
+      },
+      {
+        "htmlMs": 30,
+        "firstReportRequestMs": 290,
+        "lastReportEndMs": 355,
+        "visibleMs": 386
+      },
+      {
+        "htmlMs": 52,
+        "firstReportRequestMs": 294,
+        "lastReportEndMs": 351,
+        "visibleMs": 370
+      },
+      {
+        "htmlMs": 22,
+        "firstReportRequestMs": 201,
+        "lastReportEndMs": 246,
+        "visibleMs": 261
+      },
+      {
+        "htmlMs": 16,
+        "firstReportRequestMs": 180,
+        "lastReportEndMs": 217,
+        "visibleMs": 227
+      },
+      {
+        "htmlMs": 15,
+        "firstReportRequestMs": 196,
+        "lastReportEndMs": 236,
+        "visibleMs": 251
+      },
+      {
+        "htmlMs": 23,
+        "firstReportRequestMs": 201,
+        "lastReportEndMs": 245,
+        "visibleMs": 257
+      },
+      {
+        "htmlMs": 21,
+        "firstReportRequestMs": 209,
+        "lastReportEndMs": 244,
+        "visibleMs": 253
+      },
+      {
+        "htmlMs": 21,
+        "firstReportRequestMs": 232,
+        "lastReportEndMs": 304,
+        "visibleMs": 327
+      },
+      {
+        "htmlMs": 35,
+        "firstReportRequestMs": 273,
+        "lastReportEndMs": 317,
+        "visibleMs": 332
+      },
+      {
+        "htmlMs": 34,
+        "firstReportRequestMs": 216,
+        "lastReportEndMs": 252,
+        "visibleMs": 257
+      },
+      {
+        "htmlMs": 23,
+        "firstReportRequestMs": 212,
+        "lastReportEndMs": 264,
+        "visibleMs": 287
+      },
+      {
+        "htmlMs": 56,
+        "firstReportRequestMs": 282,
+        "lastReportEndMs": 320,
+        "visibleMs": 329
+      },
+      {
+        "htmlMs": 15,
+        "firstReportRequestMs": 266,
+        "lastReportEndMs": 308,
+        "visibleMs": 319
+      },
+      {
+        "htmlMs": 27,
+        "firstReportRequestMs": 208,
+        "lastReportEndMs": 248,
+        "visibleMs": 262
+      },
+      {
+        "htmlMs": 38,
+        "firstReportRequestMs": 269,
+        "lastReportEndMs": 324,
+        "visibleMs": 340
+      },
+      {
+        "htmlMs": 34,
+        "firstReportRequestMs": 259,
+        "lastReportEndMs": 302,
+        "visibleMs": 317
+      },
+      {
+        "htmlMs": 22,
+        "firstReportRequestMs": 206,
+        "lastReportEndMs": 243,
+        "visibleMs": 257
+      }
+    ],
+    "ordered": [
+      296,
+      303,
+      316,
+      320,
+      328,
+      331,
+      332,
+      334,
+      339,
+      347,
+      348,
+      350,
+      360,
+      379,
+      389,
+      394,
+      405,
+      410,
+      414,
+      492
+    ],
+    "p50": 347,
+    "p95": 414,
+    "max": 492
+  },
+  {
+    "path": "documentos?document_month=2026-10",
+    "samples": [
+      {
+        "htmlMs": 17,
+        "firstReportRequestMs": 185,
+        "lastReportEndMs": 225,
+        "visibleMs": 231
+      },
+      {
+        "htmlMs": 33,
+        "firstReportRequestMs": 291,
+        "lastReportEndMs": 354,
+        "visibleMs": 376
+      },
+      {
+        "htmlMs": 34,
+        "firstReportRequestMs": 289,
+        "lastReportEndMs": 346,
+        "visibleMs": 370
+      },
+      {
+        "htmlMs": 26,
+        "firstReportRequestMs": 238,
+        "lastReportEndMs": 283,
+        "visibleMs": 303
+      },
+      {
+        "htmlMs": 18,
+        "firstReportRequestMs": 235,
+        "lastReportEndMs": 292,
+        "visibleMs": 312
+      },
+      {
+        "htmlMs": 26,
+        "firstReportRequestMs": 294,
+        "lastReportEndMs": 345,
+        "visibleMs": 377
+      },
+      {
+        "htmlMs": 38,
+        "firstReportRequestMs": 307,
+        "lastReportEndMs": 358,
+        "visibleMs": 378
+      },
+      {
+        "htmlMs": 22,
+        "firstReportRequestMs": 230,
+        "lastReportEndMs": 281,
+        "visibleMs": 300
+      },
+      {
+        "htmlMs": 16,
+        "firstReportRequestMs": 236,
+        "lastReportEndMs": 289,
+        "visibleMs": 310
+      },
+      {
+        "htmlMs": 28,
+        "firstReportRequestMs": 241,
+        "lastReportEndMs": 281,
+        "visibleMs": 297
+      },
+      {
+        "htmlMs": 18,
+        "firstReportRequestMs": 203,
+        "lastReportEndMs": 238,
+        "visibleMs": 254
+      },
+      {
+        "htmlMs": 27,
+        "firstReportRequestMs": 208,
+        "lastReportEndMs": 249,
+        "visibleMs": 264
+      },
+      {
+        "htmlMs": 25,
+        "firstReportRequestMs": 238,
+        "lastReportEndMs": 281,
+        "visibleMs": 303
+      },
+      {
+        "htmlMs": 28,
+        "firstReportRequestMs": 223,
+        "lastReportEndMs": 259,
+        "visibleMs": 277
+      },
+      {
+        "htmlMs": 23,
+        "firstReportRequestMs": 228,
+        "lastReportEndMs": 270,
+        "visibleMs": 286
+      },
+      {
+        "htmlMs": 30,
+        "firstReportRequestMs": 205,
+        "lastReportEndMs": 253,
+        "visibleMs": 269
+      },
+      {
+        "htmlMs": 30,
+        "firstReportRequestMs": 237,
+        "lastReportEndMs": 285,
+        "visibleMs": 307
+      },
+      {
+        "htmlMs": 21,
+        "firstReportRequestMs": 187,
+        "lastReportEndMs": 223,
+        "visibleMs": 239
+      },
+      {
+        "htmlMs": 14,
+        "firstReportRequestMs": 231,
+        "lastReportEndMs": 283,
+        "visibleMs": 306
+      },
+      {
+        "htmlMs": 34,
+        "firstReportRequestMs": 261,
+        "lastReportEndMs": 311,
+        "visibleMs": 326
+      }
+    ],
+    "ordered": [
+      315,
+      320,
+      329,
+      336,
+      341,
+      343,
+      344,
+      347,
+      348,
+      352,
+      353,
+      357,
+      363,
+      364,
+      371,
+      382,
+      393,
+      489,
+      491,
+      502
+    ],
+    "p50": 352,
+    "p95": 491,
+    "max": 502
+  },
+  {
+    "path": "documentos?document_month=2026-10&document_view=pending",
+    "samples": [
+      {
+        "htmlMs": 19,
+        "firstReportRequestMs": 296,
+        "lastReportEndMs": 351,
+        "visibleMs": 364
+      },
+      {
+        "htmlMs": 26,
+        "firstReportRequestMs": 224,
+        "lastReportEndMs": 278,
+        "visibleMs": 294
+      },
+      {
+        "htmlMs": 25,
+        "firstReportRequestMs": 209,
+        "lastReportEndMs": 261,
+        "visibleMs": 275
+      },
+      {
+        "htmlMs": 21,
+        "firstReportRequestMs": 209,
+        "lastReportEndMs": 271,
+        "visibleMs": 283
+      },
+      {
+        "htmlMs": 27,
+        "firstReportRequestMs": 281,
+        "lastReportEndMs": 344,
+        "visibleMs": 374
+      },
+      {
+        "htmlMs": 27,
+        "firstReportRequestMs": 229,
+        "lastReportEndMs": 284,
+        "visibleMs": 307
+      },
+      {
+        "htmlMs": 25,
+        "firstReportRequestMs": 241,
+        "lastReportEndMs": 297,
+        "visibleMs": 313
+      },
+      {
+        "htmlMs": 15,
+        "firstReportRequestMs": 238,
+        "lastReportEndMs": 284,
+        "visibleMs": 307
+      },
+      {
+        "htmlMs": 19,
+        "firstReportRequestMs": 240,
+        "lastReportEndMs": 292,
+        "visibleMs": 306
+      },
+      {
+        "htmlMs": 19,
+        "firstReportRequestMs": 233,
+        "lastReportEndMs": 289,
+        "visibleMs": 337
+      },
+      {
+        "htmlMs": 24,
+        "firstReportRequestMs": 261,
+        "lastReportEndMs": 322,
+        "visibleMs": 348
+      },
+      {
+        "htmlMs": 37,
+        "firstReportRequestMs": 384,
+        "lastReportEndMs": 446,
+        "visibleMs": 466
+      },
+      {
+        "htmlMs": 29,
+        "firstReportRequestMs": 275,
+        "lastReportEndMs": 328,
+        "visibleMs": 343
+      },
+      {
+        "htmlMs": 30,
+        "firstReportRequestMs": 236,
+        "lastReportEndMs": 289,
+        "visibleMs": 306
+      },
+      {
+        "htmlMs": 24,
+        "firstReportRequestMs": 242,
+        "lastReportEndMs": 288,
+        "visibleMs": 307
+      },
+      {
+        "htmlMs": 24,
+        "firstReportRequestMs": 226,
+        "lastReportEndMs": 280,
+        "visibleMs": 301
+      },
+      {
+        "htmlMs": 14,
+        "firstReportRequestMs": 248,
+        "lastReportEndMs": 304,
+        "visibleMs": 325
+      },
+      {
+        "htmlMs": 28,
+        "firstReportRequestMs": 250,
+        "lastReportEndMs": 316,
+        "visibleMs": 350
+      },
+      {
+        "htmlMs": 29,
+        "firstReportRequestMs": 292,
+        "lastReportEndMs": 353,
+        "visibleMs": 374
+      },
+      {
+        "htmlMs": 26,
+        "firstReportRequestMs": 239,
+        "lastReportEndMs": 286,
+        "visibleMs": 308
+      }
+    ],
+    "ordered": [
+      324,
+      331,
+      344,
+      346,
+      351,
+      355,
+      355,
+      356,
+      358,
+      359,
+      360,
+      362,
+      371,
+      376,
+      381,
+      390,
+      391,
+      401,
+      468,
+      544
+    ],
+    "p50": 359,
+    "p95": 468,
+    "max": 544
+  }
+]

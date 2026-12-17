@@ -30,6 +30,7 @@ export function NotificationsPage() {
       ? parsedPage
       : 1;
   const unread = parameters.get("unread") === "true";
+  const mailbox = view === "buzon" && canReadSunat(context);
   const query = useActivityQuery(
     "notifications",
     {
@@ -39,22 +40,25 @@ export function NotificationsPage() {
       scope: company.kind === "internal" ? "internal" : "all",
     },
     notificationListSchema,
+    !mailbox,
   );
   const origin = useCurrentRoute();
   return (
     <div className="space-y-2">
       <PageHeading
         action={
-          <Button
-            loading={query.isFetching}
-            loadingText="Actualizando avisos…"
-            onClick={() => {
-              void query.refetch();
-            }}
-            variant="secondary"
-          >
-            Actualizar avisos
-          </Button>
+          !mailbox && (
+            <Button
+              loading={query.isFetching}
+              loadingText="Actualizando avisos…"
+              onClick={() => {
+                void query.refetch();
+              }}
+              variant="secondary"
+            >
+              Actualizar avisos
+            </Button>
+          )
         }
         description="Avisos personales de tus alcances actuales. Leerlos no completa las actividades."
         title="Notificaciones"
@@ -70,7 +74,7 @@ export function NotificationsPage() {
           ]}
         />
       )}
-      {view === "buzon" && canReadSunat(context) ? (
+      {mailbox ? (
         <SunatAlerts key={JSON.stringify(company)} />
       ) : (
         <>
@@ -119,15 +123,17 @@ export function NotificationsPage() {
                 No tienes avisos en este contexto.
               </p>
             )}
-            <Pagination
-              count={query.data?.count ?? 0}
-              onPage={(value) =>
-                router.replace(`${pathname}?page=${value}&unread=${unread}`, {
-                  scroll: false,
-                })
-              }
-              page={page}
-            />
+            {(query.data?.count ?? 0) > 25 && (
+              <Pagination
+                count={query.data?.count ?? 0}
+                onPage={(value) =>
+                  router.replace(`${pathname}?page=${value}&unread=${unread}`, {
+                    scroll: false,
+                  })
+                }
+                page={page}
+              />
+            )}
           </QueryState>
         </>
       )}

@@ -10,6 +10,7 @@ import type {
   RecoveryDatabase,
   RecoveryFixtureCommand,
 } from "../types/recovery.types";
+import { databaseProcess } from "./database-backup";
 import { verifyRecoveryAccess } from "./recovery-access";
 import { assertRecoverySource } from "./recovery-project";
 
@@ -20,7 +21,10 @@ async function command(input: RecoveryFixtureCommand): Promise<string> {
     p_operation: input.operation,
     p_input: input.input,
   });
-  if (result.error)
+  if (
+    result.error ||
+    !z.object({ ok: z.literal(true) }).safeParse(result.data).success
+  )
     throw new Error("No se completó el fixture local: " + input.operation);
   return z
     .object({ ok: z.literal(true), data: z.object({ resource_id: z.uuid() }) })
@@ -58,16 +62,21 @@ export async function createRecoveryFixture(
   if (login.error || !login.data.session)
     throw new Error("Login del ensayo aislado incompleto.");
   const common = { client, organizationId };
-  const companyId = await command({
-    ...common,
-    gateway: "h02_command",
-    operation: "CreateOrUpdateCompany",
-    input: {
-      ruc: "20999999981",
-      legal_name: "H08 empresa ficticia recuperable",
-      control_start_date: "2026-10-17",
-    },
-  });
+  // H08 restores a historical company created before mandatory H09 templates.
+  const companyId = randomUUID();
+  databaseProcess(
+    "local",
+    "psql",
+    [
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-c",
+      `insert into public.companies (id, organization_id, ruc, legal_name, control_start_date)
+    values ('${companyId}', '${z.uuid().parse(organizationId)}', '20999999981', 'H08 empresa ficticia recuperable', current_date - 1)`,
+    ],
+    undefined,
+    target.container,
+  );
   const member = scriptResult(
     await admin
       .from("organization_members")

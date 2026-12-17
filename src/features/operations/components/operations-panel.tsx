@@ -70,10 +70,43 @@ export function OperationsPanel() {
       >
         {query.data && <OperationsStatus mode={mode} snapshot={query.data} />}
       </QueryState>
-      <p className="text-sm text-zinc-600">
-        Último respaldo confirmado:{" "}
-        {lastBackup?.ok ? `${lastBackup.data} (Lima)` : "Sin registro"}.
-      </p>
+      {query.data && (
+        <div className="space-y-2 rounded-lg border border-slate-200 p-4 text-sm">
+          <p>
+            Último respaldo confirmado:{" "}
+            {lastBackup?.ok ? `${lastBackup.data} (Lima)` : "Sin registro"}.
+          </p>
+          <p>
+            Objetivo diario · Recuperación en 8 horas · Retención de 30 días
+          </p>
+          {query.data.backup_overdue && (
+            <p className="font-medium text-red-800">
+              Verifica el ejecutor de copias y la última restauración aislada de
+              base y archivos.
+            </p>
+          )}
+          <details>
+            <summary className="cursor-pointer py-3 font-medium">
+              Antes de activar la programación
+            </summary>
+            <ol className="list-decimal space-y-2 pl-5">
+              <li>Confirma la copia y el ensayo de recuperación.</li>
+              <li>
+                Verifica empresas, responsables y destinatarios. Excluye cuentas
+                de prueba.
+              </li>
+              <li>
+                Revisa el volumen pendiente y simula la generación en el
+                laboratorio.
+              </li>
+              <li>
+                Tras la activación autorizada, confirma ejecución, recepción y
+                alertas.
+              </li>
+            </ol>
+          </details>
+        </div>
+      )}
     </SectionPanel>
   );
 }

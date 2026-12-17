@@ -164,6 +164,27 @@ it("keeps the fetched universe instead of exporting the visible page", async () 
   });
   expect(fetched).toHaveLength(501);
 });
+it("reúne 30 000 filas distintas en los 60 lotes autorizados", async () => {
+  let completed = 0;
+  const progress = () => {
+    completed++;
+  };
+  const fetched = await fetchReportPages({
+    ...options,
+    onProgress: progress,
+    receipt: { ...options.receipt, count: 30000 },
+    fetchPage: async ({ page, pageSize }) => ({
+      ...result,
+      count: 30000,
+      rows: Array.from({ length: pageSize }, (_, i) => ({
+        ...reportingRow,
+        id: String((page - 1) * pageSize + i),
+      })),
+    }),
+  });
+  expect(completed).toBe(60);
+  expect(fetched.at(-1)?.id).toBe("29999");
+});
 it("rejects a failed batch, an incomplete batch and a changed fingerprint", async () => {
   await expect(
     fetchReportPages({

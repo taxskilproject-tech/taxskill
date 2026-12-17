@@ -7,3 +7,5 @@ export default async function Page({ params }: CompanyPageProps) {
   const { companyId } = await params;
   return <CompanyDetailPage companyId={companyId} />;
 }
+
+export const metadata = { title: "Ficha de empresa · TaxSkills" };

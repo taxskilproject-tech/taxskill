@@ -51,7 +51,10 @@ export function SunatInboxResults({
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 className="text-sm font-semibold">Resultados guardados</h2>
         {limitedCoverage && (
-          <span className="text-xs text-slate-600">Cobertura parcial</span>
+          <FeedbackMessage kind="warning">
+            Cobertura parcial · Consulta incompleta. SUNAT puede tener más
+            mensajes que los guardados.
+          </FeedbackMessage>
         )}
         <p className="text-xs text-slate-600">
           {period
@@ -59,6 +62,14 @@ export function SunatInboxResults({
             : "Sin consulta mensual registrada para esta bandeja."}
         </p>
       </div>
+      {period && (
+        <p className="text-xs text-slate-600">
+          Última consulta completa del mes ·{" "}
+          {period.last_success_at
+            ? sunatDate(period.last_success_at) + " · Lima"
+            : "Sin confirmar"}
+        </p>
+      )}
       {period?.state === "partial" && !limitedCoverage && (
         <FeedbackMessage kind="warning">
           Consulta parcial de {mailboxName}.{" "}
@@ -97,7 +108,9 @@ export function SunatInboxResults({
             }
             description={
               filters.q
-                ? "Prueba otro asunto o elimina el filtro de búsqueda."
+                ? certified
+                  ? "Prueba otro asunto o elimina el filtro de búsqueda."
+                  : "La búsqueda solo incluye registros guardados. La cobertura del periodo está sin confirmar."
                 : certified
                   ? "La última consulta completa de esta bandeja no encontró registros para el periodo."
                   : "El listado está pendiente de confirmación. Usa Actualizar desde SUNAT cuando la conexión esté disponible."

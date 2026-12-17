@@ -5,6 +5,8 @@ import { CheckboxField } from "@/components/molecules/checkbox-field";
 import { FilterDisclosure } from "@/components/molecules/filter-disclosure";
 import type { ListToolbarProps } from "@/features/access/types/access-ui.types";
 
+import { useSearchDraft } from "../hooks/use-search-draft";
+
 export function ListToolbar({
   query,
   deleted,
@@ -12,6 +14,7 @@ export function ListToolbar({
   onDeleted,
   allowDeleted,
 }: ListToolbarProps) {
+  const draft = useSearchDraft(query, onQuery);
   const id = useId();
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 has-[details[open]]:grid-cols-1">
@@ -22,9 +25,12 @@ export function ListToolbar({
         <Input
           id={id + "-search"}
           placeholder="Buscar por nombre…"
-          onChange={(event) => onQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") draft.submit();
+          }}
+          onChange={(event) => draft.change(event.target.value)}
           type="search"
-          value={query}
+          value={draft.value}
         />
       </div>
       {allowDeleted && (

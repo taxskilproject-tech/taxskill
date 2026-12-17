@@ -5,3 +5,5 @@ export default async function Page({ params }: ObligationRouteProps) {
   const { obligationId } = await params;
   return <ObligationDetailPage obligationId={obligationId} />;
 }
+
+export const metadata = { title: "Detalle de actividad · TaxSkills" };

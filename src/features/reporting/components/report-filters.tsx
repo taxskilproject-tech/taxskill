@@ -58,13 +58,45 @@ export function ReportFilters({
           </Button>
         </form>
       )}
+      {active.length > 0 && (
+        <div className="order-last col-span-full flex flex-wrap gap-2 text-xs">
+          {Object.keys(filters)
+            .filter((name): name is keyof typeof filters =>
+              Object.hasOwn(filters, name),
+            )
+            .map((name) => {
+              const value = filters[name];
+              if (name === "company_id" && company.kind !== "all") return null;
+              const label = activeReportFilters(filters, name)[0];
+              if (!label) return null;
+              const detail =
+                name === "company_id"
+                  ? context.companies.find((item) => item.id === value)
+                      ?.legal_name
+                  : name.endsWith("_id") ||
+                      ["module", "state", "include_deleted"].includes(name)
+                    ? undefined
+                    : String(value);
+              return (
+                <button
+                  key={name}
+                  className="min-h-11 max-w-full rounded-lg border border-slate-300 px-3 break-words"
+                  onClick={() => onChange(name, "")}
+                  aria-label={`Quitar ${label} ${detail ?? ""}`}
+                >
+                  {label} {detail} ×
+                </button>
+              );
+            })}
+        </div>
+      )}
       <FilterDisclosure
         count={active.length}
         label={audit ? "Filtros de auditoría" : "Filtros de consulta"}
       >
         {active.length > 0 && (
           <p className="text-xs text-zinc-600">
-            Aplicados: {active.join(" · ")}
+            Aplicados · {active.join(" · ")}
           </p>
         )}
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

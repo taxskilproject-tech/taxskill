@@ -4,3 +4,5 @@ export const instant = false;
 export default function Page() {
   return <NotificationsPage />;
 }
+
+export const metadata = { title: "Notificaciones · TaxSkills" };

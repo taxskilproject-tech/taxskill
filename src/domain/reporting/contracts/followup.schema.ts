@@ -9,6 +9,14 @@ export const deliveryIndicatorSchema = z.enum([
 export const companyIndicatorSchema = z.object({
   company_id: z.uuid(),
   company_name: z.string(),
+  preparation: z
+    .object({
+      waiting: z.number(),
+      scheduled: z.number(),
+      paused: z.number(),
+      ready: z.number(),
+    })
+    .nullish(),
   required: z.number().int().nonnegative(),
   approved: z.number().int().nonnegative(),
   pending: z.number().int().nonnegative(),

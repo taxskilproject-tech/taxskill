@@ -5,10 +5,12 @@ import type {
   CompanyIndicatorRowProps,
   DeliveryIndicatorAction,
 } from "../types/followup-ui.types";
+import { PreparationGuide } from "./preparation-guide";
 
 export function CompanyIndicatorRow({
   row,
   onSelect,
+  expanded,
 }: CompanyIndicatorRowProps) {
   const values: DeliveryIndicatorAction[] = [
     {
@@ -25,6 +27,10 @@ export function CompanyIndicatorRow({
       key={item.id}
       variant="secondary"
       onClick={() => onSelect(item.id)}
+      aria-description={
+        String(item.value) +
+        (item.id === "compliance" ? " · obligaciones" : " archivos")
+      }
       aria-label={item.label + " de " + row.company_name}
     >
       <span className="flex flex-col items-start">
@@ -39,12 +45,16 @@ export function CompanyIndicatorRow({
         <h3 className="text-sm font-semibold">{row.company_name}</h3>
         {controls}
       </div>
-      <details className="md:hidden">
+      <details open={expanded} className="md:hidden">
         <summary className="min-h-11 cursor-pointer py-2 font-semibold">
           {row.company_name}
+          <span className="block text-xs font-normal">
+            {row.pending} pendientes · {row.late} fuera de plazo
+          </span>
         </summary>
         <div className="mt-2 grid grid-cols-2 gap-2">{controls}</div>
       </details>
+      <PreparationGuide row={row} />
     </article>
   );
 }

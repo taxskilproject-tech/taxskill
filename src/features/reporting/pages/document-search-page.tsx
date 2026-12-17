@@ -90,12 +90,14 @@ export function DocumentSearchPage() {
                   title="Sin documentos para estos filtros"
                 />
               )}
-              <Pagination
-                count={query.data.count}
-                onPage={(page) => change("page", String(page))}
-                page={filters.page}
-                pageSize={filters.pageSize}
-              />
+              {query.data.count > filters.pageSize && (
+                <Pagination
+                  count={query.data.count}
+                  onPage={(page) => change("page", String(page))}
+                  page={filters.page}
+                  pageSize={filters.pageSize}
+                />
+              )}
             </div>
           )}
         </QueryState>

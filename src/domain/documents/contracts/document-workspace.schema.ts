@@ -31,7 +31,14 @@ export const documentPeriodObligationSchema = summarySchema.extend({
 });
 export const documentPeriodWorkspaceSchema = z.object({
   years: z.array(z.number()),
-  months: z.array(z.object({ month: z.number(), count: z.number() })),
+  months: z.array(
+    z.object({
+      month: z.number(),
+      count: z.number(),
+      pending: z.number().optional(),
+      observed: z.number().optional(),
+    }),
+  ),
   groups: z.array(documentPeriodGroupSchema),
   selected_code: z.string().nullable(),
   rows: z.array(documentPeriodObligationSchema),

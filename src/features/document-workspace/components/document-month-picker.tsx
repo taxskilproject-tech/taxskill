@@ -20,8 +20,8 @@ export function DocumentMonthPicker({
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
         {DOCUMENT_MONTHS.map((month) => {
-          const count =
-            months.find((item) => item.month === month.value)?.count ?? 0;
+          const summary = months.find((item) => item.month === month.value);
+          const count = summary?.count ?? 0;
           return (
             <Button
               className="min-h-20 flex-col items-start text-left"
@@ -35,6 +35,11 @@ export function DocumentMonthPicker({
                   ? `${count} ${count === 1 ? "obligación" : "obligaciones"}`
                   : "Sin obligaciones generadas"}
               </span>
+              {summary?.pending !== undefined && count > 0 && (
+                <span className="text-xs">
+                  {summary.pending} pendientes · {summary.observed} observadas
+                </span>
+              )}
             </Button>
           );
         })}

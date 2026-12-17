@@ -16,7 +16,7 @@ begin
   select id into period from public.periods where organization_id=org and period_key=p_kind||first_day::text||last_day::text;
   insert into public.obligations(organization_id,class,company_id,employment_period_id,module,period_id,document_type_id,rule_id,rule_version_id,manual_request_id,destination_key,occurrence_key,title,initial_due_date,delivery_responsible_id,snapshot)
     values(org,'documentary',company,p_employment,p_module,period,dtype,rule,version,case when rule is null then gen_random_uuid() end,'company:'||company,first_day::text,title,due,actor,
-      jsonb_build_object('schema_version',1,'module',p_module,'applicability_conditions',jsonb_build_object('employment_stage',p_stage),'initial_due_date',due,'allowed_formats','["pdf"]'::jsonb,'max_file_bytes',20000000,'deliverables',specs)) returning id into obligation;
+      jsonb_build_object('schema_version',1,'destination',jsonb_build_object('company_legal_name',(select legal_name from public.companies where id=company)),'module',p_module,'applicability_conditions',jsonb_build_object('employment_stage',p_stage),'initial_due_date',due,'allowed_formats','["pdf"]'::jsonb,'max_file_bytes',20000000,'deliverables',specs)) returning id into obligation;
   -- Deliberately insert the second file first: response must follow display_order.
   for spec in select value from jsonb_array_elements(specs) order by (value->>'display_order')::int desc loop
     insert into public.deliverables(organization_id,obligation_id,position_code,label,display_order)

@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { Button } from "@/components/atoms/button";
+import { FormField } from "@/components/molecules/form-field";
 import { SelectField } from "@/components/molecules/select-field";
 import { SOFT_DELETE_ENTITIES } from "@/domain/access/constants/access";
 import type { SoftDeleteEntity } from "@/domain/access/types/access.types";
@@ -18,21 +20,26 @@ export function HistoryPanel() {
   const { context } = useWorkspace();
   const scope = useDataScope();
   const [entity, setEntity] = useState<SoftDeleteEntity>("companies");
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
   const history = useQuery({
-    queryKey: createScopedQueryKey(scope!, "deleted", { entity }),
+    queryKey: createScopedQueryKey(scope!, "deleted", { entity, page, search }),
     queryFn: ({ signal }) =>
-      listDeleted(context.organization.id, entity, signal),
+      listDeleted(context.organization.id, entity, signal, page, search),
   });
   function selectEntity(value: string) {
     const found = SOFT_DELETE_ENTITIES.find((item) => item === value);
-    if (found) setEntity(found);
+    if (found) {
+      setPage(1);
+      setEntity(found);
+    }
   }
   return (
     <section className="space-y-5 rounded-xl border border-zinc-200 bg-white p-6">
       <h2 className="text-lg font-semibold">Restauración administrativa</h2>
       <p className="text-sm text-zinc-500">
         Conserva estados e historial. Requiere padres disponibles y no restaura
-        hijos por separado. Se muestran los 100 registros más recientes.
+        hijos por separado. Se muestran hasta 25 registros por página.
       </p>
       <SelectField
         id="history-entity"
@@ -46,6 +53,30 @@ export function HistoryPanel() {
           </option>
         ))}
       </SelectField>
+      <form
+        className="flex items-end gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSearch(
+            String(new FormData(event.currentTarget).get("reason") ?? ""),
+          );
+          setPage(1);
+        }}
+      >
+        <FormField
+          id="search-reason"
+          label="Buscar por motivo de eliminación"
+          name="reason"
+          maxLength={150}
+        />
+        <Button
+          type="submit"
+          loading={history.isFetching}
+          loadingText="Buscando…"
+        >
+          Buscar
+        </Button>
+      </form>
       <QueryState
         error={history.error}
         loading={history.isPending}
@@ -55,7 +86,7 @@ export function HistoryPanel() {
         retrying={history.isFetching}
       >
         <ul className="space-y-3">
-          {history.data?.map((row) => (
+          {history.data?.slice(0, 25).map((row) => (
             <li
               className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 p-4"
               key={row.id}
@@ -81,6 +112,18 @@ export function HistoryPanel() {
         {!history.data?.length && (
           <p className="text-sm text-zinc-500">Sin eliminados de este tipo.</p>
         )}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
+            Anterior
+          </Button>
+          Página {page}
+          <Button
+            disabled={(history.data?.length ?? 0) <= 25}
+            onClick={() => setPage(page + 1)}
+          >
+            Siguiente
+          </Button>
+        </div>
       </QueryState>
     </section>
   );

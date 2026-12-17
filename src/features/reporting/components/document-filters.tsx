@@ -44,6 +44,10 @@ export function DocumentFilters({ filters, onChange }: ReportFilterProps) {
           <option value="internal">Internas del estudio</option>
         )}
       </SelectField>
+      <p className="col-span-full text-xs text-slate-600">
+        El año y mes de inicio filtran por la fecha inicial. En Documentos, el
+        periodo documental incluye también obligaciones que abarcan ese mes.
+      </p>
       <FormField
         id="report-year"
         label="Año de inicio del periodo"

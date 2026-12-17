@@ -51,6 +51,18 @@ export function TemplatesPanel() {
           Revisar una empresa existente
         </Link>
       </div>
+      {query.data && (
+        <p className="text-sm font-medium">
+          Regímenes listos para el alta ·{" "}
+          {TAX_REGIMES.filter((item) =>
+            query.data.rows.some(
+              (row) => row.regime_code === item.code && row.published,
+            ),
+          )
+            .map((item) => item.label)
+            .join(", ") || "Ninguno"}
+        </p>
+      )}
       <SelectField
         id="template-regime"
         label="Régimen o categoría tributaria"

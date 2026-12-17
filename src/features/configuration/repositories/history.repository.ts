@@ -22,26 +22,33 @@ export async function listDeleted(
   organizationId: string,
   entity: SoftDeleteEntity,
   signal: AbortSignal,
+  page = 1,
+  search = "",
 ): Promise<DeletedRecord[]> {
   const client = requireBrowserClient();
-  let query = client.from(entity).select("*").not("deleted_at", "is", null);
+  const columns =
+    entity === "profiles"
+      ? "user_id,full_name,revision,deleted_at,deletion_reason,organization_members!organization_members_user_id_fkey!inner(organization_id)"
+      : "*";
+  let query = client.from(entity).select(columns).not("deleted_at", "is", null);
   if (entity === "organizations")
     query = query.filter("id", "eq", organizationId);
-  else if (entity === "profiles") {
-    const result = await client
-      .from("organization_members")
-      .select("user_id")
-      .eq("organization_id", organizationId)
-      .abortSignal(signal);
-    const ids = requireData(result.data, result.error).map(
-      (member) => member.user_id,
+  else if (entity === "profiles")
+    query = query.filter(
+      "organization_members.organization_id",
+      "eq",
+      organizationId,
     );
-    if (!ids.length) return [];
-    query = query.in("user_id", ids);
-  } else query = query.filter("organization_id", "eq", organizationId);
+  else query = query.filter("organization_id", "eq", organizationId);
+  if (search.trim())
+    query = query.ilike(
+      "deletion_reason",
+      "%" + search.trim().replaceAll(/[%_]/g, "") + "%",
+    );
   const result = await query
     .order("deleted_at", { ascending: false })
-    .limit(100)
+    .order(entity === "profiles" ? "user_id" : "id")
+    .range((page - 1) * 25, page * 25)
     .abortSignal(signal);
   return z
     .array(rowSchema)

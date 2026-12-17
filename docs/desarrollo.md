@@ -1,5 +1,17 @@
 # Desarrollo local y preparación técnica
 
+### Regresión de la auditoría del 16 de diciembre de 2026
+
+Usar el [laboratorio H11](hitos/evidencias/h11.md) con sus cuatro perfiles de prueba, la migración `20261216231759_audit_workspace.sql` aplicada en Docker y la configuración local de H11. El verificador exige Supabase en 127.0.0.1 puerto 54631 y la aplicación en localhost puerto 4011. No sustituir estos destinos por Cloud.
+
+1. Compilar con `yarn tsx scripts/run-h11-lab.ts build` y verificar con `yarn tsx scripts/run-h11-lab.ts bundle`.
+2. Iniciar con `yarn tsx scripts/run-h11-lab.ts start`. En otra terminal ejecutar `yarn tsx scripts/verify-h11-ui.mts --audit` con Chrome instalado en Windows.
+3. Revisar `test-results/local/audit-after/`. El modo de auditoría guarda capturas, recorridos y latencias separados de las evidencias históricas de H11. Cada medición descarta una navegación de calentamiento.
+
+Para medir la carga de H11 y restaurar el registro 101 en una transacción local con reversión, ejecutar `yarn tsx scripts/verify-h11-capacity.mts`. El ensayo H08 ejecuta las pruebas pgTAP en un destino vacío. Las dos transacciones H10 necesitan el entorno H09 con su conexión ficticia, por lo que se comprueban aparte con `yarn tsx scripts/verify-h10-dispatch-sql.ts --audit`.
+
+Consultar [alcance y pendientes](hitos/evidencias/mejoras-auditoria-2026-12-16.md) antes de interpretar los resultados.
+
 H01 y H02 aportan la base, acceso y administración. H03 añade el primer recorrido documental mensual con carga reanudable, validación y revisión individual. Consultar los [hitos](hitos/README.md), las [evidencias de H03](hitos/evidencias/h03.md) y [las reglas del agente](../.agents/rules.md).
 
 **Regla confirmada por el usuario:** todos los datos ficticios, seeds y pruebas de integración/SQL se ejecutan exclusivamente en Supabase local sobre Docker. `gzwrqvqofcrdjvzoblaz` es el proyecto Cloud de la aplicación real. Nunca sustituir Docker por ese proyecto. Ver [corrección e inventario histórico](hitos/evidencias/correccion-entornos.md).

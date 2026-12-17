@@ -7,6 +7,7 @@ import { PageHeading } from "@/features/access/components/page-heading";
 import { Pagination } from "@/features/access/components/pagination";
 import { QueryState } from "@/features/access/components/query-state";
 import { DashboardShortcuts } from "@/features/dashboard/components/dashboard-shortcuts";
+import { OperationNotice } from "@/features/dashboard/components/operation-notice";
 import { ActiveReportIndicators } from "@/features/reporting/components/active-report-indicators";
 import { CompanyFollowup } from "@/features/reporting/components/company-followup";
 import { ReportFilters } from "@/features/reporting/components/report-filters";
@@ -15,7 +16,7 @@ import { useReportFilters } from "@/features/reporting/hooks/use-report-filters"
 import { useReportQuery } from "@/features/reporting/hooks/use-report-query";
 
 export function DashboardPage() {
-  const { filters, error, change, origin } = useReportFilters();
+  const { filters, error, change, origin, reset } = useReportFilters();
   const showingResults = activeReportIndicators(filters).length > 0;
   const query = useReportQuery(
     "dashboard",
@@ -30,8 +31,14 @@ export function DashboardPage() {
         description="El estado de tus empresas y el trabajo que necesita atención."
       />
       <DashboardShortcuts />
+      <OperationNotice />
       {error ? (
-        <FeedbackMessage kind="error">{error}</FeedbackMessage>
+        <FeedbackMessage kind="error">
+          {error}{" "}
+          <button className="min-h-11 underline" onClick={reset}>
+            Limpiar filtros
+          </button>
+        </FeedbackMessage>
       ) : showingResults ? (
         <QueryState
           error={query.error}

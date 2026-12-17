@@ -31,7 +31,12 @@ export function NotificationBell() {
   return (
     <div className="shrink-0 text-sm">
       <Link
-        className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 underline-offset-4 hover:underline focus-visible:outline-2"
+        className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-1 sm:px-3 underline-offset-4 hover:underline focus-visible:outline-2"
+        title={
+          mailboxEnabled && mailbox.data && query.data
+            ? `Documentales · ${query.data.unread_count} · SUNAT · ${mailbox.data.count}`
+            : undefined
+        }
         href="/notificaciones"
       >
         <svg
@@ -52,6 +57,12 @@ export function NotificationBell() {
               ? "No disponibles"
               : "Consultando avisos"}
         </span>
+        {mailboxEnabled && mailbox.data && query.data && (
+          <span className="hidden xl:inline">
+            · Documentales {query.data.unread_count} · SUNAT{" "}
+            {mailbox.data.count}
+          </span>
+        )}
       </Link>
       {realtimeError && (
         <p className="text-xs text-zinc-600" role="status">

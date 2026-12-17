@@ -69,11 +69,11 @@ export function WorkspaceTopbar({
             {options}
           </Select>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <NotificationBell />
-          <details className="relative">
+          <details className="relative min-w-0">
             <summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-medium">
-              <span className="max-w-24 truncate sm:max-w-40">
+              <span className="max-w-8 min-[365px]:max-w-24 truncate sm:max-w-40">
                 {context.profile.full_name}
               </span>
               <span aria-hidden="true">⌄</span>

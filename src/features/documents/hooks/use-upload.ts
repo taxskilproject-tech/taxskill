@@ -9,6 +9,7 @@ import { useWorkspace } from "@/features/auth/providers/workspace-context";
 import { documentCommand } from "@/features/documents/repositories/document.repository";
 import { executeUpload } from "@/features/documents/services/upload.service";
 import type { UploadControlProps } from "@/features/documents/types/document-ui.types";
+import { affectedQueries } from "@/lib/query/utils/affected-queries";
 
 export function useUpload({
   deliverable,
@@ -59,7 +60,15 @@ export function useUpload({
             setProgress({ phase: "ready", percent: 100 });
           return success(null);
         } finally {
-          if (!current.signal.aborted) await cache.invalidateQueries();
+          if (!current.signal.aborted)
+            await cache.invalidateQueries({
+              predicate: (query) =>
+                affectedQueries(
+                  "upload",
+                  context.profile.user_id,
+                  context.organization.id,
+                )(query.queryKey),
+            });
         }
       });
     } finally {

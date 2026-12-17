@@ -34,3 +34,19 @@ export function serializeActivityFilters(filters: ActivityFilters) {
     if (value !== undefined && value !== "") parameters.set(key, String(value));
   return parameters.toString();
 }
+
+export function activityFilterCount(
+  filters: ReturnType<typeof parseActivityFilters>,
+) {
+  return [
+    filters.companyId,
+    filters.module,
+    filters.class,
+    filters.responsibleId,
+    filters.period,
+    filters.priority,
+    filters.dueFrom,
+    filters.dueTo,
+    filters.state,
+  ].filter(Boolean).length;
+}

@@ -46,7 +46,7 @@ export function CompaniesPage() {
   const directory = useQuery({
     queryKey: createScopedQueryKey(scope!, "directory"),
     queryFn: ({ signal }) => loadDirectory(context.organization.id, signal),
-    enabled: context.member.is_admin,
+    enabled: context.member.is_admin && Boolean(editing),
   });
   const allowedIds = context.companies
     .filter(
@@ -74,9 +74,8 @@ export function CompaniesPage() {
       : visibleCompanies.data?.rows) ?? [];
   const filtered = rows.filter(
     (row) =>
-      (company.kind === "all" ||
-        (company.kind === "company" && row.id === company.companyId)) &&
-      row.legal_name.toLowerCase().includes(filter.query.toLowerCase()),
+      company.kind === "all" ||
+      (company.kind === "company" && row.id === company.companyId),
   );
   function changed() {
     setEditing(null);
@@ -94,18 +93,29 @@ export function CompaniesPage() {
         description="Información administrativa y acceso al expediente de cada empresa."
         title="Empresas"
       />
-      {editing && directory.data && (
+      {editing && (
         <SidePanel
           title={editing === "new" ? "Nueva empresa" : "Editar empresa"}
           onClose={() => setEditing(null)}
         >
-          <CompanyForm
-            company={editing === "new" ? undefined : editing}
-            directory={directory.data}
-            key={editing === "new" ? "new" : editing.id + editing.revision}
-            onCancel={() => setEditing(null)}
-            onSaved={changed}
-          />
+          <QueryState
+            loading={directory.isPending}
+            error={directory.error}
+            retrying={directory.isFetching}
+            onRetry={() => {
+              void directory.refetch();
+            }}
+          >
+            {directory.data && (
+              <CompanyForm
+                company={editing === "new" ? undefined : editing}
+                directory={directory.data}
+                key={editing === "new" ? "new" : editing.id + editing.revision}
+                onCancel={() => setEditing(null)}
+                onSaved={changed}
+              />
+            )}
+          </QueryState>
         </SidePanel>
       )}
       <ListToolbar
@@ -116,7 +126,7 @@ export function CompaniesPage() {
         query={filter.query}
       />
       <QueryState
-        error={active.error ?? directory.error}
+        error={active.error}
         loading={active.isPending}
         onRetry={() => {
           void active.refetch();
@@ -135,11 +145,13 @@ export function CompaniesPage() {
           onChanged={changed}
           onEdit={setEditing}
         />
-        <Pagination
-          count={active.data?.count ?? 0}
-          onPage={(page) => setFilter({ ...filter, page })}
-          page={filter.page}
-        />
+        {(active.data?.count ?? 0) > 25 && (
+          <Pagination
+            count={active.data?.count ?? 0}
+            onPage={(page) => setFilter({ ...filter, page })}
+            page={filter.page}
+          />
+        )}
       </QueryState>
     </div>
   );

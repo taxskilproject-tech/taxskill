@@ -15,6 +15,7 @@ export interface CompanyFollowupProps {
 }
 export interface CompanyIndicatorRowProps {
   row: CompanyIndicator;
+  expanded?: boolean;
   onSelect: (indicator: DeliveryIndicator) => void;
 }
 export interface DeliveryIndicatorAction {

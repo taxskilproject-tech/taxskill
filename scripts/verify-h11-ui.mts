@@ -14,7 +14,10 @@ const browser = await chromium.launch({
   executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true,
 });
-const output = "docs/hitos/evidencias/capturas/h11";
+const audit = process.argv.includes("--audit");
+const output = audit
+  ? "test-results/local/audit-after"
+  : "docs/hitos/evidencias/capturas/h11";
 mkdirSync(output, { recursive: true });
 const checks: string[] = [];
 const errors: string[] = [];
@@ -45,6 +48,196 @@ async function checkResponsiveWidths(page: Page) {
     }
   }
   checks.push("375, 390, 768, 1024 y 1440px sin desbordamiento");
+}
+async function checkAuditWidths(
+  page: Page,
+  email: string,
+  index: number,
+  admin: boolean,
+) {
+  for (const width of [320, 375, 768, 1024, 1366]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.evaluate(
+      () => new Promise<number>((resolve) => requestAnimationFrame(resolve)),
+    );
+    if (
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      )
+    )
+      errors.push(email.split("@")[0] + "-" + index + "-" + width);
+    if (admin && (width === 320 || width === 1366))
+      await page.screenshot({
+        path: output + "/" + index + "-" + width + ".png",
+      });
+  }
+}
+function observeFirstResult() {
+  const selector =
+    location.pathname === "/dashboard"
+      ? 'main button[aria-label="Fuera de plazo de H11 Empresa A"]'
+      : "main article";
+  const result = document.querySelector(selector);
+  if (!result?.getClientRects().length) return false;
+  performance.mark("h11-visible");
+  return true;
+}
+function navigationMetrics() {
+  const [navigation] = performance.getEntriesByType("navigation");
+  const [visible] = performance.getEntriesByName("h11-visible");
+  const requests = performance
+    .getEntriesByType("resource")
+    .filter((entry) => entry.name.includes("/rpc/h07_query"));
+  return {
+    htmlMs:
+      navigation instanceof PerformanceNavigationTiming
+        ? Math.round(navigation.responseEnd)
+        : null,
+    firstReportRequestMs: Math.round(requests[0]?.startTime ?? 0),
+    lastReportEndMs: Math.round(
+      Math.max(0, ...requests.map((entry) => entry.startTime + entry.duration)),
+    ),
+    visibleMs: Math.round(visible.startTime),
+  };
+}
+async function measureViews(page: Page, paths: string[]) {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const measurements = [];
+  for (const path of paths) {
+    const times: number[] = [];
+    const samples = [];
+    for (let run = 0; run <= 20; run++) {
+      const start = performance.now();
+      await page.goto(origin + "/" + path, { waitUntil: "domcontentloaded" });
+      const target = path.startsWith("dashboard")
+        ? page.getByRole("button", { name: /Fuera de plazo de H11 Empresa A/ })
+        : page.locator("main article");
+      await Promise.all([
+        target.first().waitFor(),
+        page.waitForFunction(observeFirstResult),
+      ]);
+      times.push(Math.round(performance.now() - start));
+      samples.push(await page.evaluate(navigationMetrics));
+    }
+    const ordered = times.slice(1).sort((a, b) => a - b);
+    measurements.push({
+      path,
+      samples: samples.slice(1),
+      ordered,
+      p50: ordered[9],
+      p95: ordered[18],
+      max: ordered[19],
+    });
+  }
+  writeFileSync(
+    output + "/latency.json",
+    JSON.stringify(measurements, null, 2) + "\n",
+  );
+}
+async function auditWorkspace(page: Page, email: string, companyId: string) {
+  const admin = email === "h11-admin@example.test";
+  const views = [
+    "dashboard?document_month=2026-10",
+    "actividades",
+    "documentos?document_month=2026-10",
+    "documentos?document_month=2026-10&document_view=pending",
+    "empresas",
+    `empresas/${companyId}?tab=resumen`,
+    `empresas/${companyId}?tab=tributario`,
+    "notificaciones",
+  ];
+  if (admin)
+    views.push(
+      `empresas/${companyId}?tab=laboral_general`,
+      `empresas/${companyId}?tab=laboral_trabajador`,
+      "buzon-sunat",
+      "reportes",
+      "auditoria",
+      "usuarios",
+      ...[
+        "catalogo",
+        "plantillas",
+        "reglas",
+        "roles",
+        "responsables",
+        "parametros",
+        "historial",
+        "whatsapp",
+        "operacion",
+      ].map((tab) => "configuracion?tab=" + tab),
+    );
+  for (const [index, path] of views.entries()) {
+    await page.goto(origin + "/" + path);
+    await page
+      .locator("main h1")
+      .first()
+      .waitFor({ timeout: 5000 })
+      .catch(async () => {
+        await page.locator("main").waitFor();
+      });
+    await page.waitForLoadState("networkidle");
+    await checkAuditWidths(page, email, index, admin);
+  }
+  checks.push(
+    email.split("@")[0] + " · " + views.length + " vistas en cinco anchos",
+  );
+  if (!admin) return;
+  await page.goto(origin + "/configuracion?tab=historial");
+  const profiles = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/rest/v1/profiles" &&
+      response.url().includes("organization_members") &&
+      response.request().method() === "GET",
+  );
+  await page.locator("#history-entity").selectOption("profiles");
+  if (!(await profiles).ok()) throw new Error("PROFILE_HISTORY_FAILED");
+  checks.push("Historial de perfiles filtrado por membresía");
+  await measureViews(page, [views[0], views[2], views[3]]);
+  await page.goto(origin + "/documentos?document_month=2026-10&page=2");
+  await page.locator("main article").first().waitFor();
+  await page.goto(
+    origin + "/documentos?document_view=pending&document_month=2026-10&page=2",
+  );
+  await page.locator("main article").first().waitFor();
+  await page
+    .locator("#company-context")
+    .selectOption({ label: "H11 Empresa B" });
+  await page.waitForURL(
+    (url) =>
+      !url.searchParams.has("page") || url.searchParams.get("page") === "1",
+  );
+  await page.getByText("Sin entregas pendientes", { exact: true }).waitFor();
+  checks.push("Página fuera de rango y cambio de empresa");
+  await page.goto(origin + "/notificaciones?view=buzon");
+  await page.getByRole("button", { name: "Actualizar avisos" }).waitFor();
+  const request = page.waitForRequest(
+    (req) =>
+      req.url() ===
+        environment.NEXT_PUBLIC_SUPABASE_URL + "/rest/v1/rpc/h10_query" &&
+      req.method() === "POST" &&
+      req.postDataJSON().p_resource === "alerts",
+  );
+  await page.getByRole("button", { name: "Actualizar avisos" }).click();
+  await request;
+  checks.push("Actualizar recarga alertas guardadas del buzón");
+  const roles = (url: URL) =>
+    url.origin === environment.NEXT_PUBLIC_SUPABASE_URL &&
+    url.pathname === "/rest/v1/roles";
+  await page.route(roles, (route) =>
+    route.fulfill({
+      status: 400,
+      json: { message: "Local test only" },
+      headers: { "access-control-allow-origin": origin },
+    }),
+  );
+  await page.goto(origin + "/empresas");
+  await page.getByRole("button", { name: "Nueva empresa" }).click();
+  const retry = page.getByRole("button", { name: "Reintentar consulta" });
+  await retry.waitFor();
+  await page.unroute(roles);
+  await retry.click();
+  await page.getByRole("dialog").locator("form").waitFor();
+  checks.push("Recuperación tras fallo del directorio");
 }
 async function verifyProfile(email: string) {
   const session = await browser.newContext({
@@ -179,6 +372,7 @@ async function verifyProfile(email: string) {
     });
     checks.push("Móvil 390px sin desbordamiento y empresa ampliable");
   }
+  if (audit) await auditWorkspace(page, email, companyId);
   await session.close();
 }
 try {
@@ -189,9 +383,10 @@ try {
     "h11-client@example.test",
   ])
     await verifyProfile(email);
-  if (errors.length) throw new Error("BROWSER_RUNTIME_ERRORS");
+  if (errors.length)
+    throw new Error("BROWSER_RUNTIME_ERRORS " + errors.join(", "));
   writeFileSync(
-    "docs/hitos/evidencias/h11-ui.json",
+    audit ? output + "/checks.json" : "docs/hitos/evidencias/h11-ui.json",
     JSON.stringify(
       {
         recorded_at: new Date().toISOString(),

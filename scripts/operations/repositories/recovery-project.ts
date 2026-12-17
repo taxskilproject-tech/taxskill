@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { parseEnv } from "node:util";
 
 import { runSupabase } from "../../utils/run-supabase";
@@ -28,6 +28,12 @@ export function prepareRecoveryProject(kind: RecoveryProjectKind) {
   for (const folder of ["migrations", "tests", "functions"])
     cpSync(join("supabase", folder), join(supabase, folder), {
       recursive: true,
+      // These two non-pgTAP transactions require the separate, seeded H09 lab.
+      filter: (path) =>
+        folder !== "tests" ||
+        !["h10-dispatch.sql", "h10-partial-recovery.sql"].includes(
+          basename(path),
+        ),
     });
   cpSync("supabase/seed.sql", join(supabase, "seed.sql"));
   // Edge's bundle includes these shared contracts, including type-only imports.

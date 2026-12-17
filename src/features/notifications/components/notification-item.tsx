@@ -5,6 +5,7 @@ import { Button } from "@/components/atoms/button";
 import { Icon } from "@/components/atoms/icon";
 import { FeedbackMessage } from "@/components/molecules/feedback-message";
 import { formatLimaDateTime } from "@/domain/time/utils/instant";
+import { useWorkspace } from "@/features/auth/providers/workspace-context";
 import { useDocumentCommand } from "@/features/documents/hooks/use-document-command";
 import type { NotificationItemProps } from "@/features/notifications/types/notification-ui.types";
 
@@ -12,6 +13,10 @@ export function NotificationItem({
   notification,
   origin,
 }: NotificationItemProps) {
+  const { context } = useWorkspace();
+  const company = context.companies.find(
+    (item) => item.id === notification.company_id,
+  );
   const command = useDocumentCommand();
   const formatted = formatLimaDateTime(notification.created_at);
   const target = notification.obligation_id
@@ -30,6 +35,9 @@ export function NotificationItem({
             href={target}
           >
             <h2 className="font-semibold">{notification.title}</h2>
+            {company && (
+              <p className="text-xs font-medium">{company.legal_name}</p>
+            )}
             <p className="text-xs text-slate-600">{notification.body}</p>
           </Link>
           <p className="text-xs text-slate-600">
@@ -39,7 +47,7 @@ export function NotificationItem({
         </div>
         {!notification.read_at && (
           <Button
-            aria-label="Marcar como leída"
+            aria-label={`Marcar como leída · ${notification.title}`}
             title="Marcar como leída"
             loading={command.busy}
             loadingText="Marcando…"

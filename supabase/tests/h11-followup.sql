@@ -193,6 +193,12 @@ begin
   return next extensions.is(result#>>'{data,rows,0,approved}',case when slot.display_order=1 then '0' else '1' end,
    'partial approval stays incomplete until all required files are approved');
  end loop;
+ return next extensions.ok(result#>'{data,rows,0,preparation}' is not null,'admin sees company preparation');
+ result:=public.h07_query(org,'documents',scope||'{"sort":"period"}');
+ return next extensions.is(result#>>'{data,rows,0,period}','2026-10-01','recent period first despite later annual upload');
+ result:=public.h07_query(org,'pending_deliveries',scope||'{"sort":"title"}');
+ return next extensions.ok((select bool_and(previous is null or previous<=title) from
+ (select lower(r->>'title') title,lag(lower(r->>'title')) over(order by n) previous from jsonb_array_elements(result#>'{data,rows}') with ordinality as x(r,n)) sorted),'pending titles sorted before paging');
  delete from auth.sessions where id=client_sid;
  perform set_config('request.jwt.claims',jsonb_build_object('sub',assistant,'role','authenticated','session_id',client_sid)::text,true);
  result:=public.h07_query(org,'pending_deliveries',scope);

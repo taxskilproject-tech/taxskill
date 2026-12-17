@@ -50,6 +50,23 @@ export function useCompanyContext(context: SessionContext | null) {
     setRemembered({ identity, route: address, selection: next });
     const destination = companyChangeDestination(pathname, route, next);
     if (destination) router.replace(destination);
+    else {
+      const nextParams = new URLSearchParams(parameters.toString());
+      for (const key of [
+        "page",
+        "company_id",
+        "companyId",
+        "scope",
+        "responsibleId",
+        "worker_id",
+        "memberId",
+        "rulesCompany",
+        "rulesPage",
+      ])
+        nextParams.delete(key);
+      if (nextParams.toString() !== parameters.toString())
+        router.replace(pathname + "?" + nextParams, { scroll: false });
+    }
   }
   return {
     company: companyScope(selection),

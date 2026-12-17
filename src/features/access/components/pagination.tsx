@@ -1,3 +1,6 @@
+"use client";
+import { useEffect } from "react";
+
 import { Button } from "@/components/atoms/button";
 import { PAGE_SIZE } from "@/domain/access/constants/access";
 import type { PaginationProps } from "@/features/access/types/access-ui.types";
@@ -9,6 +12,10 @@ export function Pagination({
   pageSize = PAGE_SIZE,
 }: PaginationProps) {
   const pages = Math.max(1, Math.ceil(count / pageSize));
+  useEffect(() => {
+    if (page > pages) onPage(pages);
+  }, [page, pages, onPage]);
+  if (page > pages) return null;
   return (
     <nav
       aria-label="Paginación"
@@ -16,9 +23,10 @@ export function Pagination({
     >
       <p
         className="text-xs text-zinc-600"
-        aria-label={`${count} registros · Página ${page} de ${pages}`}
+        aria-label={`${count} ${count === 1 ? "registro" : "registros"} · Página ${page} de ${pages}`}
       >
-        {count} registros · <span className="hidden sm:inline">Página </span>
+        {count} {count === 1 ? "registro" : "registros"} ·{" "}
+        <span className="hidden sm:inline">Página </span>
         {page}
         <span className="sm:hidden">/</span>
         <span className="hidden sm:inline"> de </span>

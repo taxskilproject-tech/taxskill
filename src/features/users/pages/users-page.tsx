@@ -30,10 +30,11 @@ export function UsersPage() {
   const [filter, setFilter] = useDirectoryFilters();
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = usePresentation("memberId", "");
+  const editing = creating || Boolean(selected);
   const directory = useQuery({
     queryKey: createScopedQueryKey(scope!, "directory"),
     queryFn: ({ signal }) => loadDirectory(context.organization.id, signal),
-    enabled: context.member.is_admin,
+    enabled: context.member.is_admin && editing,
   });
   const users = useQuery({
     queryKey: createScopedQueryKey(scope!, "users", { ...filter }),
@@ -90,9 +91,12 @@ export function UsersPage() {
         query={filter.query}
       />
       <QueryState
-        error={users.error ?? directory.error}
-        loading={users.isPending || directory.isPending}
-        onRetry={changed}
+        error={users.error ?? (editing && directory.error)}
+        loading={users.isPending || (editing && directory.isPending)}
+        onRetry={() => {
+          if (users.error) void users.refetch();
+          if (editing && directory.error) void directory.refetch();
+        }}
         retrying={users.isFetching || directory.isFetching}
       >
         <Pagination
@@ -117,13 +121,15 @@ export function UsersPage() {
             title="Sin usuarios en esta consulta"
           />
         )}
-        <Pagination
-          count={users.data?.count ?? 0}
-          onPage={(page) => {
-            setFilter({ ...filter, page });
-          }}
-          page={filter.page}
-        />
+        {(users.data?.count ?? 0) > 25 && (
+          <Pagination
+            count={users.data?.count ?? 0}
+            onPage={(page) => {
+              setFilter({ ...filter, page });
+            }}
+            page={filter.page}
+          />
+        )}
         {selected && directory.data && (
           <UserManagementPanel
             memberId={selected}

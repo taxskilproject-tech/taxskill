@@ -92,7 +92,7 @@ export function ReportingPage({ mode }: ReportingPageProps) {
               ) : (
                 <ReportTable origin={origin} rows={query.data.rows} />
               )}
-              {query.data.count > 0 && (
+              {query.data.count > filters.pageSize && (
                 <Pagination
                   count={query.data.count}
                   onPage={(page) => change("page", String(page))}

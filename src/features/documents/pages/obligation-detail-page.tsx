@@ -86,7 +86,10 @@ export function ObligationDetailPage({ obligationId }: ObligationDetailProps) {
               title={detail.summary.title}
               showDescriptionOnMobile
               description={[
-                detail.summary.company_name ?? "Interna del estudio",
+                detail.summary.company_id
+                  ? (detail.summary.company_name ??
+                    "Empresa sin nombre registrado")
+                  : "Interna del estudio",
                 periodLabel(
                   detail.summary.occurrence_key,
                   detail.summary.initial_due_date,

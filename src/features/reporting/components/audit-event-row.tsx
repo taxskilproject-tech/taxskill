@@ -8,6 +8,16 @@ import type { AuditEventRowProps } from "@/features/reporting/types/audit-ui.typ
 import { auditActionLabel } from "@/features/reporting/utils/audit-labels";
 
 export function AuditEventRow({ event }: AuditEventRowProps) {
+  const changes = [
+    ...new Set([
+      ...Object.keys(event.before_values),
+      ...Object.keys(event.after_values),
+    ]),
+  ].filter(
+    (key) =>
+      JSON.stringify(event.before_values[key]) !==
+      JSON.stringify(event.after_values[key]),
+  );
   return (
     <article className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1">
       <div className="min-w-0 text-sm">
@@ -26,17 +36,40 @@ export function AuditEventRow({ event }: AuditEventRowProps) {
           {recordLabel(event.record_status)} · {event.resource_table} ·{" "}
           {event.resource_id} · {event.action}
         </p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <pre className="rounded-lg bg-zinc-50 p-3 text-xs whitespace-pre-wrap break-all">
-            Antes: {JSON.stringify(event.before_values, null, 2)}
+        {changes.length > 0 && (
+          <dl>
+            {changes.map((key) => (
+              <div
+                key={key}
+                className="border-b border-slate-200 py-3 text-sm break-words"
+              >
+                <dt className="font-medium">{key.replaceAll("_", " ")}</dt>
+                <dd>
+                  Antes ·{" "}
+                  {JSON.stringify(event.before_values[key]) ?? "Sin valor"}
+                </dd>
+                <dd>
+                  Después ·{" "}
+                  {JSON.stringify(event.after_values[key]) ?? "Sin valor"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <details>
+          <summary className="cursor-pointer py-3">Detalle técnico</summary>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <pre className="rounded-lg bg-zinc-50 p-3 text-xs whitespace-pre-wrap break-all">
+              Antes: {JSON.stringify(event.before_values, null, 2)}
+            </pre>
+            <pre className="rounded-lg bg-zinc-50 p-3 text-xs whitespace-pre-wrap break-all">
+              Después: {JSON.stringify(event.after_values, null, 2)}
+            </pre>
+          </div>
+          <pre className="mt-2 text-xs whitespace-pre-wrap break-all">
+            {JSON.stringify(event.metadata, null, 2)}
           </pre>
-          <pre className="rounded-lg bg-zinc-50 p-3 text-xs whitespace-pre-wrap break-all">
-            Después: {JSON.stringify(event.after_values, null, 2)}
-          </pre>
-        </div>
-        <pre className="mt-2 text-xs whitespace-pre-wrap break-all">
-          {JSON.stringify(event.metadata, null, 2)}
-        </pre>
+        </details>
       </RecordInspector>
     </article>
   );

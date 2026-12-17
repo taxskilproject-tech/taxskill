@@ -33,7 +33,7 @@ export function RuleCatalogPicker({
   const selection = useRef<HTMLDivElement>(null);
   const catalog = useDocumentQuery(
     "catalog",
-    { page, q: query, active: true, module },
+    { page, q: query, active: true, module, company_id: companyId },
     catalogSchema,
     !selected,
   );

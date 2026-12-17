@@ -151,6 +151,13 @@ begin
  return next extensions.is(result->>'ok','true','company soft delete preserves copied configuration');
  return next extensions.is((private.h09_usage(org,r.document_type_id,false,1)->>'count')::int,1,'operational usage excludes the deleted parent');
  return next extensions.is((private.h09_usage(org,r.document_type_id,true,1)->>'count')::int,2,'historical usage includes deleted parent and current future company');
+ insert into public.document_types(organization_id,module,code,name,category,suggested_formats)
+ select org,'laboral_general','laboral_extra_'||n,'Z extra '||n,'laboral_general',array['pdf'] from generate_series(1,20) n;
+ result:=public.h03_query(org,'catalog',jsonb_build_object('company_id',essalud,'module','laboral_general','page',1));
+ return next extensions.is((result#>>'{data,count}')::int,26,'catalog excludes SIS and AFP before counting');
+ return next extensions.is(jsonb_array_length(result#>'{data,rows}'),25,'eligible catalog fills first page');
+ result:=public.h03_query(org,'catalog',jsonb_build_object('company_id',essalud,'module','laboral_general','page',2));
+ return next extensions.is(jsonb_array_length(result#>'{data,rows}'),1,'eligible catalog returns only item 26 on page two');
  select set_config('h09.org',org::text,true) into mod;
  perform pg_temp.authenticate(jsonb_build_object('sub',limited,'role','authenticated','session_id',gen_random_uuid())::text,true);
  perform public.h02_context();

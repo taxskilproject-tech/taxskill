@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { useAction } from "@/features/access/hooks/use-action";
 import type { ScopedCommandExecutor } from "@/features/access/types/scoped-command.types";
 import { useWorkspace } from "@/features/auth/providers/workspace-context";
+import { affectedQueries } from "@/lib/query/utils/affected-queries";
 
 export function useScopedCommand<Operation extends string, Result>(
   execute: ScopedCommandExecutor<Operation, Result>,
@@ -28,7 +29,15 @@ export function useScopedCommand<Operation extends string, Result>(
         operation,
         input,
       );
-      if (result.ok) await cache.invalidateQueries();
+      if (result.ok)
+        await cache.invalidateQueries({
+          predicate: (query) =>
+            affectedQueries(
+              operation,
+              context.profile.user_id,
+              context.organization.id,
+            )(query.queryKey),
+        });
       return result;
     }, onSucceeded);
     if (succeeded) intent.current = { fingerprint: "", requestId: "" };

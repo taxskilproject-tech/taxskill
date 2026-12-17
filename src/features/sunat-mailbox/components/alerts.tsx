@@ -79,6 +79,16 @@ export function SunatAlerts() {
   );
   return (
     <section className="space-y-2">
+      <Button
+        loading={query.isFetching}
+        loadingText="Actualizando avisos…"
+        onClick={() => {
+          void query.refetch();
+        }}
+        variant="secondary"
+      >
+        Actualizar avisos
+      </Button>
       <SectionNavigation
         label="Avisos del buzón"
         selected={unread ? "unread" : "all"}

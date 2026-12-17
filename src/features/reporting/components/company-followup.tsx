@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 
 import { FeedbackMessage } from "@/components/molecules/feedback-message";
@@ -39,7 +40,18 @@ export function CompanyFollowup({ companyId }: CompanyFollowupProps) {
     companyIndicatorsSchema,
     !error && company.kind !== "internal",
   );
-  if (company.kind === "internal") return null;
+  if (company.kind === "internal")
+    return (
+      <p>
+        Los indicadores documentales corresponden a empresas.{" "}
+        <Link
+          href="/actividades?scope=internal"
+          className="text-blue-800 underline"
+        >
+          Ver actividades internas
+        </Link>
+      </p>
+    );
   return (
     <section aria-label="Indicadores por empresa" className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -76,10 +88,20 @@ export function CompanyFollowup({ companyId }: CompanyFollowupProps) {
         >
           {query.data && (
             <div className="space-y-2">
+              <p className="text-sm text-slate-600">
+                {query.data.count}{" "}
+                {query.data.count === 1 ? "empresa" : "empresas"} en la consulta
+                ·{" "}
+                {query.data.rows.reduce((total, row) => total + row.pending, 0)}{" "}
+                pendientes y{" "}
+                {query.data.rows.reduce((total, row) => total + row.late, 0)}{" "}
+                fuera de plazo en esta página
+              </p>
               {query.data.rows.map((row) => (
                 <CompanyIndicatorRow
                   key={row.company_id}
                   row={row}
+                  expanded={query.data.count === 1}
                   onSelect={(value) => {
                     setIndicator(value);
                     setSelectedCompany(row.company_id);
@@ -93,7 +115,7 @@ export function CompanyFollowup({ companyId }: CompanyFollowupProps) {
                   description="Selecciona otra empresa o revisa los accesos de tu cuenta."
                 />
               )}
-              {query.data.count > 25 && (
+              {(query.data.count > 25 || filters.page > 1) && (
                 <Pagination
                   count={query.data.count}
                   page={filters.page}

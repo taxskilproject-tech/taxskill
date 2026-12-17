@@ -18,6 +18,8 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { asJson } from "@/lib/supabase/utils/as-json";
 import { decodeRpc } from "@/lib/supabase/utils/decode-rpc";
 
+import { readPages } from "./pages";
+
 export function requireBrowserClient() {
   const connection = createSupabaseBrowserClient();
   if (!connection.ok) throw connection.error;
@@ -87,51 +89,62 @@ export async function loadDirectory(
 ): Promise<Directory> {
   const client = requireBrowserClient();
   const [members, roles, permissions, rolePermissions] = await Promise.all([
-    client
-      .from("organization_members")
-      .select("*")
-      .eq("organization_id", organizationId)
-      .order("created_at")
-      .limit(1000)
-      .abortSignal(signal),
-    client
-      .from("roles")
-      .select("*")
-      .eq("organization_id", organizationId)
-      .order("name")
-      .limit(1000)
-      .abortSignal(signal),
-    client
-      .from("permissions")
-      .select("*")
-      .eq("organization_id", organizationId)
-      .order("module")
-      .order("action")
-      .limit(100)
-      .abortSignal(signal),
-    client
-      .from("role_permissions")
-      .select("*")
-      .eq("organization_id", organizationId)
-      .limit(1000)
-      .abortSignal(signal),
-  ]);
-  const memberRows = requireData(members.data, members.error);
-  const ids = memberRows.map((member) => member.user_id);
-  const profiles = ids.length
-    ? await client
-        .from("profiles")
+    readPages(async (from, to) => {
+      const { data, error } = await client
+        .from("organization_members")
         .select("*")
-        .in("user_id", ids)
-        .abortSignal(signal)
-    : { data: [], error: null };
-  return {
-    members: memberRows,
-    profiles: requireData(profiles.data, profiles.error),
-    roles: requireData(roles.data, roles.error),
-    permissions: requireData(permissions.data, permissions.error),
-    rolePermissions: requireData(rolePermissions.data, rolePermissions.error),
-  };
+        .eq("organization_id", organizationId)
+        .order("created_at")
+        .order("id")
+        .range(from, to)
+        .abortSignal(signal);
+      return requireData(data, error);
+    }),
+    readPages(async (from, to) => {
+      const { data, error } = await client
+        .from("roles")
+        .select("*")
+        .eq("organization_id", organizationId)
+        .order("name")
+        .order("id")
+        .range(from, to)
+        .abortSignal(signal);
+      return requireData(data, error);
+    }),
+    readPages(async (from, to) => {
+      const { data, error } = await client
+        .from("permissions")
+        .select("*")
+        .eq("organization_id", organizationId)
+        .order("module")
+        .order("action")
+        .order("id")
+        .range(from, to)
+        .abortSignal(signal);
+      return requireData(data, error);
+    }),
+    readPages(async (from, to) => {
+      const { data, error } = await client
+        .from("role_permissions")
+        .select("*")
+        .eq("organization_id", organizationId)
+        .order("id")
+        .range(from, to)
+        .abortSignal(signal);
+      return requireData(data, error);
+    }),
+  ]);
+  const profiles: Directory["profiles"] = [];
+  for (let i = 0; i < members.length; i += 80) {
+    const ids = members.slice(i, i + 80).map((member) => member.user_id);
+    const { data, error } = await client
+      .from("profiles")
+      .select("*")
+      .in("user_id", ids)
+      .abortSignal(signal);
+    profiles.push(...requireData(data, error));
+  }
+  return { members, roles, permissions, rolePermissions, profiles };
 }
 
 export async function listUsers(

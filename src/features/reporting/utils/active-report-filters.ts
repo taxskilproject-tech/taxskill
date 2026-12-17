@@ -36,10 +36,15 @@ const LABELS: Readonly<Record<string, string>> = {
   indicator: "Indicador",
   indicators: "Indicadores",
 };
-export function activeReportFilters(filters: ReportFilters): string[] {
+export function activeReportFilters(
+  filters: ReportFilters,
+  only?: string,
+  companyName?: string,
+): string[] {
   return Object.entries(filters)
     .filter(
       ([key, value]) =>
+        (!only || only === key) &&
         !OMIT.has(key) &&
         value !== undefined &&
         value !== "" &&
@@ -49,6 +54,9 @@ export function activeReportFilters(filters: ReportFilters): string[] {
     .map(([key, value]) => {
       if (key === "module") return moduleLabel(String(value));
       if (key === "state") return stateLabel(String(value));
-      return LABELS[key] ?? key;
+      const label = LABELS[key] ?? key;
+      if (key === "company_id" && companyName) return label + " " + companyName;
+      if (only || key.endsWith("_id") || value === true) return label;
+      return label + " " + String(value);
     });
 }

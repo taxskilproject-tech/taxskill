@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "storage_backup_fetched": true,
+  "storage_incremental": true,
+  "target": "Dos proyectos Docker aislados",
+  "backup_ms": 1891.786500000002,
+  "recovery_ms": 84745.278,
+  "migrations": 100,
+  "history_fingerprints": 13,
+  "objects": 1,
+  "verified_bytes": 883,
+  "sessions_revoked": true,
+  "jobs_disabled": true,
+  "fresh_login": true,
+  "allowed_download": true,
+  "raw_signing_denied": true,
+  "removed_permission_denies_download": true,
+  "previous_download_expired": true
+}

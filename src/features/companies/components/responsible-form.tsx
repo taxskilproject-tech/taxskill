@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { useState } from "react";
 
 import { SelectField } from "@/components/molecules/select-field";
@@ -105,6 +106,14 @@ export function ResponsibleForm({
               ? "Asigna primero un usuario con permiso de entrega en este módulo."
               : "Esta responsabilidad se heredará en nuevas obligaciones."}
       </p>
+      {!access.isPending && !access.error && !candidates.length && (
+        <Link
+          className="inline-flex min-h-11 items-center text-sm text-blue-800 underline"
+          href="/usuarios"
+        >
+          Gestionar accesos en Usuarios
+        </Link>
+      )}
       <FormActions
         busy={command.busy}
         disabled={

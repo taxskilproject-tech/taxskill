@@ -8,8 +8,10 @@ import { FilterDisclosure } from "@/components/molecules/filter-disclosure";
 import { SidePanel } from "@/components/organisms/side-panel";
 import { activityListSchema } from "@/domain/activities/contracts/activity.schema";
 import { activityQueryInput } from "@/domain/activities/utils/activity-filters";
+import { activityFilterCount } from "@/domain/activities/utils/activity-filters";
 import { Pagination } from "@/features/access/components/pagination";
 import { QueryState } from "@/features/access/components/query-state";
+import { useSearchDraft } from "@/features/access/hooks/use-search-draft";
 import { ActivityAdvancedFilters } from "@/features/activities/components/activity-advanced-filters";
 import { ActivityGroups } from "@/features/activities/components/activity-groups";
 import { ActivityIndicators } from "@/features/activities/components/activity-indicators";
@@ -29,6 +31,7 @@ export function ActivityInbox({ companyId }: ActivityInboxProps) {
   const [created, setCreated] = useState(false);
   const { filters, change, lockedCompany, origin } =
     useActivityFilters(companyId);
+  const draft = useSearchDraft(filters.q ?? "", (text) => change("q", text));
   const query = useActivityQuery(
     "activities",
     activityQueryInput(filters),
@@ -36,17 +39,7 @@ export function ActivityInbox({ companyId }: ActivityInboxProps) {
   );
   const fixedCompany =
     companyId ?? (company.kind === "company" ? company.companyId : undefined);
-  const activeCount = [
-    filters.companyId,
-    filters.module,
-    filters.class,
-    filters.responsibleId,
-    filters.period,
-    filters.priority,
-    filters.dueFrom,
-    filters.dueTo,
-    filters.state,
-  ].filter(Boolean).length;
+  const activeCount = activityFilterCount(filters);
   return (
     <section className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -57,10 +50,13 @@ export function ActivityInbox({ companyId }: ActivityInboxProps) {
           className="min-w-0 flex-1"
           id="activities-search"
           maxLength={150}
-          onChange={(event) => change("q", event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") draft.submit();
+          }}
+          onChange={(event) => draft.change(event.target.value)}
           placeholder="Buscar actividades…"
           type="search"
-          value={filters.q ?? ""}
+          value={draft.value}
         />
         {context.member.is_admin && (
           <Button
@@ -140,11 +136,18 @@ export function ActivityInbox({ companyId }: ActivityInboxProps) {
             />
             {!query.data.count && (
               <p className="rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-600">
-                No hay actividades para este grupo y filtros. Puedes consultar
-                Todas o cambiar los filtros.
+                No hay actividades para este grupo y filtros.{" "}
+                {query.data.groups.all > 0 && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => change("group", "all")}
+                  >
+                    Ver todas ({query.data.groups.all})
+                  </Button>
+                )}
               </p>
             )}
-            {query.data.count > 0 && (
+            {query.data.count > filters.pageSize && (
               <Pagination
                 count={query.data.count}
                 onPage={(value) => change("page", String(value))}

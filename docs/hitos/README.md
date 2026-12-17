@@ -1,5 +1,16 @@
 # Hitos de implementación del sistema documental contable
 
+## Estado vigente al 16 de diciembre de 2026
+
+| Área | Versión y fecha | Responsable propuesto | Evidencia | Pendiente |
+|---|---|---|---|---|
+| Mejoras de la auditoría | Cloud · 20261216231759 · 16/12 | Desarrollo y QA | [Fases y verificaciones](evidencias/mejoras-auditoria-2026-12-16.md) | Aceptación con usuarios y seguimiento de latencias |
+| Seguimiento documental | H11 · 07/11 | Producto | [Última publicación documentada](evidencias/h11-release-smoke.json) | Confirmar versión activa antes de publicar |
+| Operación y recuperación | H08 · revisión 16/12 | Operaciones | [Alertas observadas](../auditoria-plataforma-2026-12-16.md) | Conciliar copias, destinatarios y pausa de procesos antes del piloto |
+| Buzón SUNAT | H10 · 30/10 | Integraciones | [Cierre de H10](evidencias/h10-cierre.md) | Mantener visible la cobertura parcial de Mensajes |
+
+## Cronología
+
 **H11 implementado y validado localmente — 07/11/2026:** [Indicadores por empresa y seguimiento por asistente](h11-indicadores-asistentes.md). Inicio/ficha con periodo documental y cuatro indicadores; Documentos con subidas y pendientes por cuentas Cliente. 511 pruebas automatizadas, 47 comprobaciones SQL H11 más regresión H07 y 14 comprobaciones UI aprobadas, junto a tipos, lint, arquitectura, build Yarn y bundle. [Evidencias locales](evidencias/h11.md); publicación posterior separada, sin modificar Cloud ni la operación de H08.
 
 **H11 publicado posteriormente — 07/11/2026, Lima:** por petición del usuario, [migración Cloud](evidencias/h11-cloud.json) aplicada primero (99 versiones coincidentes, lint sin errores) y frontend 0579253 publicado en Vercel Production/Ready. [Comprobaciones](evidencias/h11-release-smoke.json): dominio canónico, tres rutas, bundle H11 y rechazo anónimo correctos. Sin fixtures remotos ni cambios de automatizaciones; H08 conserva sus pendientes.
